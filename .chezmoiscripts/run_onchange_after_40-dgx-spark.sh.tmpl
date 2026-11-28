@@ -1,0 +1,13 @@
+{{ if stat "/etc/dgx-release" -}}
+#!/bin/sh
+# DGX Spark host files (hosts/dgx-spark/). chezmoi re-runs this when either file changes.
+# spark-torch sha256: {{ include "hosts/dgx-spark/spark-torch" | sha256sum }}
+# journald-size.conf sha256: {{ include "hosts/dgx-spark/journald-size.conf" | sha256sum }}
+set -eu
+
+src={{ joinPath .chezmoi.sourceDir "hosts/dgx-spark" | quote }}
+# -n: fail instead of hanging on a password prompt when chezmoi has no TTY.
+sudo -n install -m 755 "$src/spark-torch" /usr/local/bin/spark-torch
+sudo -n install -D -m 644 "$src/journald-size.conf" /etc/systemd/journald.conf.d/size.conf
+sudo -n systemctl restart systemd-journald
+{{ end -}}

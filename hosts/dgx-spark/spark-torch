@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# spark-torch — default NVIDIA-optimized PyTorch runtime for DGX Spark (GB10 / sm_121)
+#
+# Runs NVIDIA's NGC PyTorch container (torch + Transformer Engine + Apex +
+# FlashAttention + Torch-TensorRT) with GB10-appropriate flags. $HOME is mounted
+# at its real path so absolute/~ paths resolve exactly as on the host; secrets
+# and host tool config are masked; the startup banner is bypassed so stdout
+# stays clean for scripts and agents.
+#
+# Usage:
+#   spark-torch                          # interactive shell in the container
+#   spark-torch python train.py          # run a program (clean stdout)
+#   spark-torch pip install --user pkg   # add packages; persists per image tag in
+#                                        #   ~/.local/share/spark-torch/<tag> (never
+#                                        #   touches the host's ~/.local/lib/python3.*)
+#   spark-torch nvidia-smi
+#
+# Override the image:  SPARK_TORCH_IMAGE=nvcr.io/nvidia/pytorch:XX.YY-py3 spark-torch ...
+# Source of truth: the dotfiles repo, hosts/dgx-spark/spark-torch; chezmoi installs it
+# (.chezmoiscripts/run_onchange_after_40-dgx-spark.sh.tmpl) whenever it changes.
+set -euo pipefail
+
+# Pinned by digest (multi-arch index). 26.11: torch 2.15.0a0, CUDA 13.5, Python 3.12;
+# smoke-tested on GB10 / driver 580.178.04 on 2026-11-28. Bump deliberately.
+IMAGE="${SPARK_TORCH_IMAGE:-nvcr.io/nvidia/pytorch:26.11-py3@sha256:0d31ce7e80cda1b1f07357004530a2f41d6754a6ddae28af508134c63c59fe0b}"
+HF_CACHE="${HF_HOME:-$HOME/.cache/huggingface}"
+mkdir -p "$HF_CACHE"
+
+# Per-image user site so `pip install --user` inside the container is isolated
+# from the host's Python (both are 3.12) and from other image versions.
+TAG="${IMAGE##*/}"; TAG="${TAG%%@*}"; TAG="${TAG//:/-}"
+USERBASE="$HOME/.local/share/spark-torch/$TAG"
+mkdir -p "$USERBASE"
+
+# Allocate a TTY only when stdin is a terminal (so pipes / non-interactive agents work).
+TTY_FLAGS=(-i); [ -t 0 ] && TTY_FLAGS=(-it)
+
+# First token is the program to exec (default: interactive shell). Using --entrypoint
+# skips nvidia_entrypoint.sh, which otherwise prints a banner that would pollute stdout.
+if [ "$#" -eq 0 ]; then set -- bash; fi
+PROG="$1"; shift
+
+# Mount $HOME at its real path; also mount CWD if it lives outside $HOME.
+MOUNTS=(-v "$HOME":"$HOME")
+case "$PWD" in "$HOME"|"$HOME"/*) : ;; *) MOUNTS+=(-v "$PWD":"$PWD") ;; esac
+
+# Mask credentials and host-only tool config with empty tmpfs mounts. Only mask
+# directories that exist, otherwise Docker would create root-owned dirs in $HOME.
+# ~/.config/uv is masked so host uv settings (only-managed, 3.14 pin) don't make
+# uv inside the container skip the image's torch-bearing Python.
+for d in "$HOME/.ssh" "$HOME/.docker" "$HOME/.config/gh" "$HOME/.config/secrets" "$HOME/.config/uv"; do
+  [ -d "$d" ] && MOUNTS+=(--mount "type=tmpfs,destination=$d")
+done
+
+exec docker run --rm "${TTY_FLAGS[@]}" \
+  --gpus all \
+  --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
+  --user "$(id -u):$(id -g)" \
+  -e HOME="$HOME" -e HF_HOME="$HF_CACHE" -e PYTHONUSERBASE="$USERBASE" \
+  "${MOUNTS[@]}" -w "$PWD" \
+  --entrypoint "$PROG" \
+  "$IMAGE" "$@"

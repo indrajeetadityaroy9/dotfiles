@@ -4,9 +4,10 @@
 # `mise run lock`. Advance every tool within its request, and the CI action pins
 # (3-day cooldown): `mise run update`.
 # The tasks at the bottom are global: `mise run upgrade|doctor|completions` from any directory.
+# Shared by every machine; `os = [...]` limits a tool to one platform (both are locked below).
 [settings]
 lockfile = true
-lockfile_platforms = ["macos-arm64"]
+lockfile_platforms = ["macos-arm64", "linux-arm64"]
 minimum_release_age = "3d"
 
 [settings.python]
@@ -15,9 +16,9 @@ uv_venv_auto = "source"
 [tools]
 uv     = "latest"
 python = "3.14"
-node   = "lts"
-rust   = "stable"
-java   = "temurin-21"
+node   = { version = "lts",         os = ["macos"] }
+rust   = { version = "stable",      os = ["macos"] }
+java   = { version = "temurin-21",  os = ["macos"] }
 
 atuin      = "latest"
 bat        = "latest"
@@ -42,32 +43,62 @@ tealdeer   = "latest"
 yq         = "latest"
 zoxide     = "latest"
 
-maturin    = "latest"
+maturin    = { version = "latest", os = ["macos"] }
 ruff       = "latest"
 ty         = "latest"
 xh         = "latest"
 
 "pypi:huggingface-hub" = "latest"
 "pypi:ipython"         = "latest"
-"npm:corepack"         = "latest"
+"npm:corepack"         = { version = "latest", os = ["macos"] }
+
+# Linux only: on macOS these come from the Brewfile (btop, eza, direnv) or a cask (codex).
+btop   = { version = "latest", os = ["linux"] }
+codex  = { version = "latest", os = ["linux"] }
+direnv = { version = "latest", os = ["linux"] }
+eza    = { version = "latest", os = ["linux"] }
+"pypi:py-spy"      = { version = "latest", os = ["linux"] }
+"pypi:trafilatura" = { version = "latest", os = ["linux"] }
+"pypi:vulture"     = { version = "latest", os = ["linux"] }
 
 [tasks.upgrade]
-description = "pull and apply dotfiles, upgrade Homebrew packages and mise itself, prune superseded tool versions"
-run = ["chezmoi update", "brew update", "brew upgrade", "brew autoremove", "mise self-update --yes", "mise prune --yes"]
+description = "update mise itself, pull and apply dotfiles, upgrade OS packages where user-managed (Homebrew), prune superseded tool versions"
+# mise first: another machine may have written mise.lock with a newer mise.
+run = '''
+set -e
+mise self-update --yes
+chezmoi update
+case "$(uname -s)" in
+Darwin)
+    brew update
+    brew upgrade
+    brew autoremove
+    ;;
+Linux)
+    uv cache prune
+    # OS, driver and firmware updates stay owner-initiated (hosts/*/README.md "OS updates").
+    n=$(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l)
+    echo "apt: $n package(s) pending; OS updates are owner-initiated"
+    ;;
+esac
+mise prune --yes
+'''
 
 [tasks.doctor]
-description = "report drift between this Mac and the dotfiles repo"
+description = "report drift between this machine and the dotfiles repo"
 run = '''
-brewfile="$(chezmoi source-path)/Brewfile"
 rc=0
 st=$(chezmoi status)
 [ -z "$st" ] || { echo "chezmoi: managed files changed outside the repo (chezmoi diff):"; echo "$st"; rc=1; }
-brew bundle check --no-upgrade --file "$brewfile" >/dev/null ||
-    { brew bundle check --no-upgrade --verbose --file "$brewfile"; rc=1; }
-# Only undeclared packages count; its exit status also trips on cache files `brew cleanup` would remove.
-extra=$(brew bundle cleanup --formula --cask --file "$brewfile" |
-    awk '/^Would uninstall/ { p = 1; print; next } /^(Would|Run|==>)/ { p = 0 } p')
-[ -z "$extra" ] || { echo "brew: installed but not in Brewfile:"; echo "$extra"; rc=1; }
+if command -v brew >/dev/null 2>&1; then
+    brewfile="$(chezmoi source-path)/Brewfile"
+    brew bundle check --no-upgrade --file "$brewfile" >/dev/null ||
+        { brew bundle check --no-upgrade --verbose --file "$brewfile"; rc=1; }
+    # Only undeclared packages count; its exit status also trips on cache files `brew cleanup` would remove.
+    extra=$(brew bundle cleanup --formula --cask --file "$brewfile" |
+        awk '/^Would uninstall/ { p = 1; print; next } /^(Would|Run|==>)/ { p = 0 } p')
+    [ -z "$extra" ] || { echo "brew: installed but not in Brewfile:"; echo "$extra"; rc=1; }
+fi
 missing=$(mise ls --global --missing)
 [ -z "$missing" ] || { echo "mise: not installed:"; echo "$missing"; rc=1; }
 exit $rc

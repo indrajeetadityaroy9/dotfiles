@@ -1,0 +1,12 @@
+# Linux only (bash/sh login shells; zsh uses ~/.zshenv). Mirrors the Linux block in dot_zshenv.
+[ -d /usr/local/cuda ] && export CUDA_HOME=/usr/local/cuda
+
+# Prepend in reverse priority so ~/.local/bin ends up first.
+for d in ${CUDA_HOME:+"$CUDA_HOME/bin"} "$HOME/.local/share/mise/shims" "$HOME/.local/bin"; do
+  case ":$PATH:" in
+    *":$d:"*) ;;
+    *) PATH="$d:$PATH" ;;
+  esac
+done
+unset d
+export PATH

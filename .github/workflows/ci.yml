@@ -8,7 +8,11 @@ permissions:
 
 jobs:
   check:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-24.04-arm] # the Mac and the DGX Spark (linux-arm64)
+    runs-on: ${{ matrix.os }}
     env:
       MISE_AUTO_INSTALL: "false" # only the tools installed below
     steps:
@@ -29,6 +33,13 @@ jobs:
           echo "$drift"
           echo "::error::mise.lock is stale; run 'mise run lock' and commit"
           exit 1
+
+      # Linux: the lint task syntax-checks zsh files, and the DGX marker makes the
+      # DGX-gated templates render (and get shellchecked) instead of rendering empty.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+          sudo touch /etc/dgx-release
 
       - run: mise install --locked chezmoi gitleaks shellcheck
       - run: mise run check

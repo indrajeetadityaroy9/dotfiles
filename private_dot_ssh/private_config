@@ -1,3 +1,5 @@
+# UseKeychain is macOS-only; Linux OpenSSH rejects it unless told to ignore it.
+IgnoreUnknown UseKeychain
 # Private hosts go in ~/.ssh/config.d/*.conf (not in the repo; .gitleaks.toml blocks HostName here).
 Include ~/.ssh/config.d/*.conf
 

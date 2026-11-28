@@ -19,8 +19,10 @@ out=$(mktemp)
 trap 'rm -f "$out"' EXIT
 for t in $(git ls-files '*.tmpl'); do
     chezmoi --source . --override-data '{"git_name":"ci","git_email":"ci@example.com"}' \
-        execute-template --init --promptString git_name=ci --promptString git_email=ci@example.com \
+        execute-template --init --promptString "Git author name=ci" --promptString "Git author email=ci@example.com" \
         <"$t" >"$out" || { echo "FAILED: $t"; exit 1; }
+    # OS- or host-gated templates render to nothing elsewhere; chezmoi skips them, so do we.
+    if ! grep -q '[^[:space:]]' "$out"; then echo "skip (empty here): $t"; continue; fi
     case "$t" in
         *.sh.tmpl) sh -n "$out" && shellcheck "$out" ;;
         */private_git/config.tmpl) git config --file "$out" --list >/dev/null ;;

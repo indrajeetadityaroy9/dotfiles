@@ -1,3 +1,4 @@
+{{ if eq .chezmoi.os "darwin" -}}
 #!/bin/sh
 # macOS settings that differ from Apple's defaults. chezmoi re-runs this when it changes;
 # each write is skipped when the value already matches, so nothing restarts needlessly.
@@ -23,3 +24,4 @@ pref com.apple.finder FXPreferredViewStyle string clmv Finder
 # Touch ID for sudo; sudo_local survives macOS updates.
 grep -qs '^auth.*pam_tid\.so' /etc/pam.d/sudo_local ||
     sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local >/dev/null
+{{ end -}}
