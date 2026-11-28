@@ -1,0 +1,3 @@
+# Linux only (managed by chezmoi): project environments never bind to the distro's /usr/bin/python3.x.
+# mise's Python is linked into uv's managed set by `mise sync python --uv`.
+python-preference = "only-managed"

@@ -1,6 +1,7 @@
 Brewfile
 bootstrap.sh
 mise.toml
+hosts
 
 # Secrets and machine-local files: never managed.
 .ssh/id_*
@@ -10,3 +11,16 @@ mise.toml
 .ssh/sockets/*
 .config/gh
 **/?*.local
+
+# Per-machine targets (this file is a template).
+{{- if ne .chezmoi.os "linux" }}
+.profile
+.config/uv
+{{- end }}
+{{- if ne .chezmoi.os "darwin" }}
+.config/ghostty
+{{- end }}
+{{- if not (stat "/etc/dgx-release") }}
+.claude
+.codex
+{{- end }}

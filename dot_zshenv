@@ -9,3 +9,12 @@ typeset -U path fpath
 
 export VISUAL=hx
 export EDITOR="$VISUAL"
+
+# Linux: every zsh, including the non-interactive `zsh -c` that agents and `ssh host cmd`
+# use (it never reads zprofile), gets user bins and mise shims here. Ubuntu's
+# /etc/zsh/zshrc runs compinit before ours; skip it (our zshrc runs its own).
+if [[ $OSTYPE == linux* ]]; then
+  skip_global_compinit=1
+  [[ -d /usr/local/cuda ]] && export CUDA_HOME=/usr/local/cuda
+  path=("$HOME/.local/bin" "$XDG_DATA_HOME/mise/shims" ${CUDA_HOME:+"$CUDA_HOME/bin"} $path)
+fi

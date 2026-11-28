@@ -47,7 +47,12 @@ alias ll='eza -lah --git --icons=auto --group-directories-first'
 alias lt='eza --tree --level=2 --git-ignore'
 alias dui='dua interactive'
 
-secret() { chezmoi secret keyring get --service="$1" --user="${2:-$USER}"; }
+if [[ $OSTYPE == darwin* ]]; then
+  secret() { chezmoi secret keyring get --service="$1" --user="${2:-$USER}"; }
+else
+  # Headless Linux has no Secret Service; secrets are 0600 files in ~/.config/secrets.
+  secret() { cat -- "$XDG_CONFIG_HOME/secrets/$1"; }
+fi
 
 # Machine-local additions (not in the repo).
 [[ -r $ZDOTDIR/zshrc.local ]] && source "$ZDOTDIR/zshrc.local"

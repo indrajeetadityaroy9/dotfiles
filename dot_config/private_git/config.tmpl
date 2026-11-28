@@ -70,7 +70,11 @@
 	autocorrect = prompt
 
 [credential]
+{{- if eq .chezmoi.os "darwin" }}
 	helper = osxkeychain
+{{- else }}
+	helper = !{{ .chezmoi.homeDir }}/.local/share/mise/shims/gh auth git-credential
+{{- end }}
 
 [url "git@github.com:"]
 	pushInsteadOf = https://github.com/

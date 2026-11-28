@@ -5,4 +5,8 @@ set -eu
 
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 mise install --locked
+{{- if eq .chezmoi.os "linux" }}
+# uv projects use mise's interpreters instead of downloading their own (dot_config/uv/uv.toml).
+mise sync python --uv
+{{- end }}
 exec mise run completions
