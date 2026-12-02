@@ -20,20 +20,21 @@ url_api = "https://api.github.com/repos/atuinsh/atuin/releases/assets/773455322"
 provenance = "github-attestations"
 
 [[tools.bat]]
-version = "0.26.1"
+version = "0.27.0"
 backend = "aqua:sharkdp/bat"
 specifiers = ["latest"]
 
 [tools.bat."platforms.linux-arm64"]
-checksum = "sha256:422eb73e11c854fddd99f5ca8461c2f1d6e6dce0a2a8c3d5daade5ffcb6564aa"
+checksum = "sha256:42227d776ba1ee48f7f66d666264e36fbfcb826104bea565b740a6240727635e"
 checksum_source = "mise-versions"
-url = "https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/323548647"
+url = "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/803661087"
 
 [tools.bat."platforms.macos-arm64"]
-checksum = "sha256:e30beff26779c9bf60bb541e1d79046250cb74378f2757f8eb250afddb19e114"
-url = "https://github.com/sharkdp/bat/releases/download/v0.26.1/bat-v0.26.1-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/323548442"
+checksum = "sha256:3bd50d70e1a2c52c57b4ffaaee3113595ec970604bf1b4e2e0992e3e1752c23b"
+checksum_source = "mise-versions"
+url = "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/sharkdp/bat/releases/assets/803663887"
 
 [[tools.btop]]
 version = "1.4.8"
@@ -75,21 +76,21 @@ url = "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-pac
 url_api = "https://api.github.com/repos/openai/codex/releases/assets/785025241"
 
 [[tools.delta]]
-version = "0.22.0"
+version = "0.23.0"
 backend = "aqua:dandavison/delta"
 specifiers = ["latest"]
 
 [tools.delta."platforms.linux-arm64"]
-checksum = "sha256:9f462d3ffb74d188964f2f0c408619f1d63f60425f87f3dce83bab0db1c71313"
+checksum = "sha256:372f3247b8a53201f254a914afebf168e56428d2bb4a2066c6cdf917c6a2ba21"
 checksum_source = "mise-versions"
-url = "https://github.com/dandavison/delta/releases/download/0.22.0/delta-0.22.0-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/dandavison/delta/releases/assets/781464908"
+url = "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/dandavison/delta/releases/assets/805657477"
 
 [tools.delta."platforms.macos-arm64"]
-checksum = "sha256:1baa389d6de21e41f6de8a328ed2e19a4fdef6112641420bf591ead50299cab5"
+checksum = "sha256:59d7c09bf77d0e7c16de6a763401192a0fb21d72f76d037caa75493fbbfa751e"
 checksum_source = "mise-versions"
-url = "https://github.com/dandavison/delta/releases/download/0.22.0/delta-0.22.0-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/dandavison/delta/releases/assets/781465750"
+url = "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/dandavison/delta/releases/assets/805655133"
 
 [[tools.difftastic]]
 version = "0.72.0"
@@ -148,21 +149,21 @@ url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_aarch6
 url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228867"
 
 [[tools.fastfetch]]
-version = "2.71.0"
+version = "2.72.0"
 backend = "aqua:fastfetch-cli/fastfetch"
 specifiers = ["latest"]
 
 [tools.fastfetch."platforms.linux-arm64"]
-checksum = "sha256:458248f2b3abab9c5e0a5b9df12cdcd1a966b355ddd5f3244a5eb47d17d33412"
+checksum = "sha256:18302635aea6e4cd91a6d82cda4da8f740c54daea37699a275dce5ccff952dd4"
 checksum_source = "mise-versions"
-url = "https://github.com/fastfetch-cli/fastfetch/releases/download/2.71.0/fastfetch-linux-aarch64.tar.gz"
-url_api = "https://api.github.com/repos/fastfetch-cli/fastfetch/releases/assets/715731574"
+url = "https://github.com/fastfetch-cli/fastfetch/releases/download/2.72.0/fastfetch-linux-aarch64.tar.gz"
+url_api = "https://api.github.com/repos/fastfetch-cli/fastfetch/releases/assets/803440931"
 
 [tools.fastfetch."platforms.macos-arm64"]
-checksum = "sha256:6e503980ac268b072259f00e5c439eb90a420535f3593704c096b5b3bea64199"
+checksum = "sha256:6da1b4fc3bc6276f962cd2d10ff237e1ddc2d356a5da8908db8208e330faa415"
 checksum_source = "mise-versions"
-url = "https://github.com/fastfetch-cli/fastfetch/releases/download/2.71.0/fastfetch-macos-universal.tar.gz"
-url_api = "https://api.github.com/repos/fastfetch-cli/fastfetch/releases/assets/715730326"
+url = "https://github.com/fastfetch-cli/fastfetch/releases/download/2.72.0/fastfetch-macos-universal.tar.gz"
+url_api = "https://api.github.com/repos/fastfetch-cli/fastfetch/releases/assets/803440073"
 
 [[tools.fd]]
 version = "10.5.2"
@@ -354,7 +355,7 @@ provenance = "github-attestations"
 version = "2.5.0"
 backend = "pypi:huggingface-hub"
 specifiers = ["latest"]
-uv = { path = "locks/pypi-huggingface-hub/2.5.0", digest = "sha256:d7c2eb52544337fbc3938c0062f7e6533bfeb1f04a911d4b89d2ee4f2654e222" }
+uv = { path = "locks/pypi-huggingface-hub/2.5.0", digest = "sha256:c04fc06d6700e8c3b1644b0d5f4a648e9d61fde746be95556529a29a40f5a09f" }
 
 [[tools."pypi:ipython"]]
 version = "9.19.1"
@@ -372,7 +373,7 @@ uv = { path = "locks/pypi-py-spy/0.4.4", digest = "sha256:e394c696b8f54be71d4982
 version = "2.4.0"
 backend = "pypi:trafilatura"
 specifiers = ["latest"]
-uv = { path = "locks/pypi-trafilatura/2.4.0", digest = "sha256:fea5811999f9b633b30740a552d4bbfb173f11ce725744fea7ff57fb992fbbce" }
+uv = { path = "locks/pypi-trafilatura/2.4.0", digest = "sha256:4d049c1908921529b06315ec3a6c28c11f357ce20f857cde8fad9b5e84cdf7f6" }
 
 [[tools."pypi:vulture"]]
 version = "2.16"
@@ -430,7 +431,7 @@ url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/768306954
 provenance = "github-attestations"
 
 [[tools.rust]]
-version = "1.100.0"
+version = "1.100.1"
 backend = "core:rust"
 specifiers = ["stable"]
 
@@ -485,20 +486,20 @@ url = "https://github.com/tealdeer-rs/tealdeer/releases/download/v1.9.1/tealdeer
 url_api = "https://api.github.com/repos/tealdeer-rs/tealdeer/releases/assets/673323038"
 
 [[tools.ty]]
-version = "0.0.112"
+version = "0.0.113"
 backend = "aqua:astral-sh/ty"
 specifiers = ["latest"]
 
 [tools.ty."platforms.linux-arm64"]
-checksum = "sha256:ebf30609c29fdf1198fe86b99206ca1c469c3fbe17e1e42f06ddc2d77f7824eb"
-url = "https://github.com/astral-sh/ty/releases/download/0.0.112/ty-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/796733152"
+checksum = "sha256:92bcf08ad48794c5762cddc6ca582fa6757363a40f4cb988019b49d85415d121"
+url = "https://github.com/astral-sh/ty/releases/download/0.0.113/ty-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/806811142"
 provenance = "github-attestations"
 
 [tools.ty."platforms.macos-arm64"]
-checksum = "sha256:f41132683a2ed9f05af9b8863578768e1aec2f57a61eb966aa48fb56b940634c"
-url = "https://github.com/astral-sh/ty/releases/download/0.0.112/ty-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/796733066"
+checksum = "sha256:209a3a742a8cf8a02d5836f99c8e0f00c8465afa0721c01af4cecf3ed0802248"
+url = "https://github.com/astral-sh/ty/releases/download/0.0.113/ty-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/806811110"
 provenance = "github-attestations"
 
 [[tools.uv]]
