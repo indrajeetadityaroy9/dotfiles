@@ -3,20 +3,20 @@
 lockfile_version = 3
 
 [[tools.atuin]]
-version = "18.25.1"
+version = "18.26.0"
 backend = "aqua:atuinsh/atuin"
 specifiers = ["latest"]
 
 [tools.atuin."platforms.linux-arm64"]
-checksum = "sha256:19713ba9447f6429412c349379a62b98f519bc311b38c31c95c06bdbfceb4ed8"
-url = "https://github.com/atuinsh/atuin/releases/download/v18.25.1/atuin-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/atuinsh/atuin/releases/assets/773455323"
+checksum = "sha256:f357ccfa8990c7049f937c9f4fdf0b644720980c25145aeea07354c3102e2461"
+url = "https://github.com/atuinsh/atuin/releases/download/v18.26.0/atuin-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/atuinsh/atuin/releases/assets/825289752"
 provenance = "github-attestations"
 
 [tools.atuin."platforms.macos-arm64"]
-checksum = "sha256:c2d94ae74da55c644de08ce3eedb0abd5f4a32340f3e9b8e2dade29764ac524c"
-url = "https://github.com/atuinsh/atuin/releases/download/v18.25.1/atuin-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/atuinsh/atuin/releases/assets/773455322"
+checksum = "sha256:d339516ed61ea550b0bfd3c5376f54d1b33a76aadaa3afb8485720b9abdd1c97"
+url = "https://github.com/atuinsh/atuin/releases/download/v18.26.0/atuin-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/atuinsh/atuin/releases/assets/825289722"
 provenance = "github-attestations"
 
 [[tools.bat]]
@@ -65,15 +65,15 @@ url_api = "https://api.github.com/repos/twpayne/chezmoi/releases/assets/78082997
 provenance = "cosign"
 
 [[tools.codex]]
-version = "0.172.0"
+version = "0.173.0"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools.codex."platforms.linux-arm64"]
-checksum = "sha256:faf17b8071927f33346a805dc8cb45de4e08c0d75cf0e5e68cecddca28b8861e"
+checksum = "sha256:607daed39194a57a0ce487e8dd201004c7648e2a07e7bda7d03a275f03e1a24c"
 checksum_source = "mise-versions"
-url = "https://github.com/openai/codex/releases/download/rust-v0.172.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/785025241"
+url = "https://github.com/openai/codex/releases/download/rust-v0.173.0/codex-package-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/820217815"
 
 [[tools.delta]]
 version = "0.23.0"
@@ -121,20 +121,20 @@ url = "https://github.com/direnv/direnv/releases/download/v2.38.2/direnv.linux-a
 url_api = "https://api.github.com/repos/direnv/direnv/releases/assets/627455481"
 
 [[tools.dua]]
-version = "3.0.3"
+version = "3.1.0"
 backend = "aqua:Byron/dua-cli"
 specifiers = ["latest"]
 
 [tools.dua."platforms.linux-arm64"]
-checksum = "sha256:aa95a658bd6216621c11686b41be09437a1aec7c49361b5a6a21a2188024a701"
-url = "https://github.com/Byron/dua-cli/releases/download/v3.0.3/dua-v3.0.3-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/739680313"
+checksum = "sha256:98cdc8dfb5c91e29b836028742048e43a2d48097b3c78ebe568d130d1edc67ac"
+url = "https://github.com/Byron/dua-cli/releases/download/v3.1.0/dua-v3.1.0-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/825411688"
 provenance = "github-attestations"
 
 [tools.dua."platforms.macos-arm64"]
-checksum = "sha256:1336047f5ea3a111c10492861ade03233545a26ffd4cadd4fd3ebc2f4db14b65"
-url = "https://github.com/Byron/dua-cli/releases/download/v3.0.3/dua-v3.0.3-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/739682158"
+checksum = "sha256:4ed6d775992af78c16220602dbc3d8cecf02e49dc14abc8f877221fecc27a9fe"
+url = "https://github.com/Byron/dua-cli/releases/download/v3.1.0/dua-v3.1.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/Byron/dua-cli/releases/assets/825414336"
 provenance = "github-attestations"
 
 [[tools.eza]]
@@ -292,21 +292,21 @@ url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012783"
 provenance = "github-attestations"
 
 [[tools.lazygit]]
-version = "0.66.3"
+version = "0.67.0"
 backend = "aqua:jesseduffield/lazygit"
 specifiers = ["latest"]
 
 [tools.lazygit."platforms.linux-arm64"]
-checksum = "sha256:ac0b48237f3d0283813e7154ec063237e519532feb0470c0881a1793ee78fd42"
+checksum = "sha256:9d526b51c288110f5bf5d799075ba877705d350ca19537d2b8d8a7c8e5c2b1db"
 checksum_source = "mise-versions"
-url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/722269035"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/822212792"
 
 [tools.lazygit."platforms.macos-arm64"]
-checksum = "sha256:6873e6b7a538b521c4d7ff3f76ec49e6dcafa41e6053a6aae33c12f62663e163"
+checksum = "sha256:aa022063125f758ba32acde9f983d86cf61ed29251bc591e15c663ff9db97f08"
 checksum_source = "mise-versions"
-url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/722268996"
+url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/jesseduffield/lazygit/releases/assets/822212986"
 
 [[tools.maturin]]
 version = "1.16.0"
@@ -320,13 +320,13 @@ url_api = "https://api.github.com/repos/PyO3/maturin/releases/assets/688760470"
 provenance = "github-attestations"
 
 [[tools.node]]
-version = "26.13.1"
+version = "26.14.0"
 backend = "core:node"
 specifiers = ["lts"]
 
 [tools.node."platforms.macos-arm64"]
-checksum = "sha256:aec2514ea1ceb2ba52455e9ec65986f6749a06dd759e5db2a72e6889668c9735"
-url = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-darwin-arm64.tar.gz"
+checksum = "sha256:1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe"
+url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.gz"
 
 [[tools."npm:corepack"]]
 version = "0.36.0"
@@ -355,13 +355,19 @@ provenance = "github-attestations"
 version = "2.5.0"
 backend = "pypi:huggingface-hub"
 specifiers = ["latest"]
-uv = { path = "locks/pypi-huggingface-hub/2.5.0", digest = "sha256:c04fc06d6700e8c3b1644b0d5f4a648e9d61fde746be95556529a29a40f5a09f" }
+uv = { path = "locks/pypi-huggingface-hub/2.5.0", digest = "sha256:60161de5ce27bedf1d87988770f46397f74fdbcd2014cf7393b99c4185aa805e" }
 
 [[tools."pypi:ipython"]]
 version = "9.19.1"
 backend = "pypi:ipython"
 specifiers = ["latest"]
-uv = { path = "locks/pypi-ipython/9.19.1", digest = "sha256:0c9330dae22fe7c09199f998048fe73042910bdf31e3d4a9eb68b6b6f3d7c844" }
+uv = { path = "locks/pypi-ipython/9.19.1", digest = "sha256:969f6c9ff4869e102deff7d1ac7b2910c415d763edd347f92dca99ab01d6356b" }
+
+[[tools."pypi:pipx"]]
+version = "1.19.2"
+backend = "pypi:pipx"
+specifiers = ["latest"]
+uv = { path = "locks/pypi-pipx/1.19.2", digest = "sha256:3531bda564ccc71232368f14a39dbdc4d9b6c15db55808884b277a1c2f3038e7" }
 
 [[tools."pypi:py-spy"]]
 version = "0.4.4"
@@ -373,7 +379,7 @@ uv = { path = "locks/pypi-py-spy/0.4.4", digest = "sha256:e394c696b8f54be71d4982
 version = "2.4.0"
 backend = "pypi:trafilatura"
 specifiers = ["latest"]
-uv = { path = "locks/pypi-trafilatura/2.4.0", digest = "sha256:4d049c1908921529b06315ec3a6c28c11f357ce20f857cde8fad9b5e84cdf7f6" }
+uv = { path = "locks/pypi-trafilatura/2.4.0", digest = "sha256:14272c6bb80c8359caf12ada25ed0977c3a9ba379fc5f35eca9f381ea8ded891" }
 
 [[tools."pypi:vulture"]]
 version = "2.16"
@@ -436,20 +442,21 @@ backend = "core:rust"
 specifiers = ["stable"]
 
 [[tools.shellcheck]]
-version = "0.11.0"
+version = "0.12.0"
 backend = "aqua:koalaman/shellcheck"
 specifiers = ["latest"]
 
 [tools.shellcheck."platforms.linux-arm64"]
-checksum = "sha256:12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
+checksum = "sha256:ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491"
 checksum_source = "mise-versions"
-url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.xz"
-url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056934"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569078"
 
 [tools.shellcheck."platforms.macos-arm64"]
-checksum = "sha256:56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79"
-url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.xz"
-url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056932"
+checksum = "sha256:4ea9ce683eb2a3350fb87940161b0c2c15e5d98dff3f410860401c9c9664c11a"
+checksum_source = "mise-versions"
+url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.aarch64.tar.xz"
+url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569010"
 
 [[tools.starship]]
 version = "1.27.0"
@@ -486,37 +493,37 @@ url = "https://github.com/tealdeer-rs/tealdeer/releases/download/v1.9.1/tealdeer
 url_api = "https://api.github.com/repos/tealdeer-rs/tealdeer/releases/assets/673323038"
 
 [[tools.ty]]
-version = "0.0.113"
+version = "1.1.0"
 backend = "aqua:astral-sh/ty"
 specifiers = ["latest"]
 
 [tools.ty."platforms.linux-arm64"]
-checksum = "sha256:92bcf08ad48794c5762cddc6ca582fa6757363a40f4cb988019b49d85415d121"
-url = "https://github.com/astral-sh/ty/releases/download/0.0.113/ty-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/806811142"
+checksum = "sha256:ebd8c491a0eb784df65fe1d43fb0c1d111ea4d112e780c15b96bbe1edcc7a655"
+url = "https://github.com/astral-sh/ty/releases/download/1.1.0/ty-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/826833355"
 provenance = "github-attestations"
 
 [tools.ty."platforms.macos-arm64"]
-checksum = "sha256:209a3a742a8cf8a02d5836f99c8e0f00c8465afa0721c01af4cecf3ed0802248"
-url = "https://github.com/astral-sh/ty/releases/download/0.0.113/ty-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/806811110"
+checksum = "sha256:851da936d2215a7337607d92bff755d54f31064c1aabd14493b09f520b00306b"
+url = "https://github.com/astral-sh/ty/releases/download/1.1.0/ty-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/826833295"
 provenance = "github-attestations"
 
 [[tools.uv]]
-version = "0.13.10"
+version = "0.13.12"
 backend = "aqua:astral-sh/uv"
 specifiers = ["latest"]
 
 [tools.uv."platforms.linux-arm64"]
-checksum = "sha256:14590f644805a6234ffe071154340669e38137f38e60aa9629690119704107d2"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788884668"
+checksum = "sha256:33566e9a9736a658745e843cae59e9d749c46b370ec1a96394a1bbae4cfc64bc"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508499"
 provenance = "github-attestations"
 
 [tools.uv."platforms.macos-arm64"]
-checksum = "sha256:e419bf07533bdbf48795fc793601c834dd79db57a8c49ce8e25cfe3a8639958d"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/788884643"
+checksum = "sha256:d905e1a64548255c3ed1235fc933e5f7d0d5b7351d2b458c715d47577fe1412c"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/819508470"
 provenance = "github-attestations"
 
 [[tools.xh]]
@@ -554,17 +561,18 @@ url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/726219940"
 provenance = "cosign"
 
 [[tools.zoxide]]
-version = "0.10.0"
+version = "0.11.0"
 backend = "aqua:ajeetdsouza/zoxide"
 specifiers = ["latest"]
 
 [tools.zoxide."platforms.linux-arm64"]
-checksum = "sha256:f1f16c5d6298d63dee467eedea1cdcd8490e43e493bea43acd416dc9033ef641"
+checksum = "sha256:e45793bd38b9ef8aedfda080180a8e34a34ff09a66b0c01f4c610d7ef0ee1bf5"
 checksum_source = "mise-versions"
-url = "https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/ajeetdsouza/zoxide/releases/assets/466316402"
+url = "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/ajeetdsouza/zoxide/releases/assets/826644900"
 
 [tools.zoxide."platforms.macos-arm64"]
-checksum = "sha256:b55ae6f2f5f23d0a6ccb3bd4eeb2af9c7e0a6556e5255c82100e40305129bbb0"
-url = "https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/ajeetdsouza/zoxide/releases/assets/466316174"
+checksum = "sha256:9839424d03dd917b1042f5a2382d23f8681d190542a3983c81a653265db3b1a8"
+checksum_source = "mise-versions"
+url = "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/ajeetdsouza/zoxide/releases/assets/826643712"

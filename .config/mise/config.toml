@@ -60,6 +60,7 @@ eza    = { version = "latest", os = ["linux"] }
 "pypi:py-spy"      = { version = "latest", os = ["linux"] }
 "pypi:trafilatura" = { version = "latest", os = ["linux"] }
 "pypi:vulture"     = { version = "latest", os = ["linux"] }
+"pypi:pipx" = "latest"
 
 [tasks.upgrade]
 description = "update mise itself, pull and apply dotfiles, upgrade OS packages where user-managed (Homebrew), prune superseded tool versions"
