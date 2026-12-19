@@ -31,7 +31,7 @@ Second machine in this repo. The shared config (zsh, git, ssh, mise toolset) app
 **DGX-only files** are installed by `.chezmoiscripts/run_onchange_after_40-dgx-spark.sh.tmpl` whenever they change. They are `spark-torch` and the journald cap (`journald-size.conf` → `/etc/systemd/journald.conf.d/size.conf`). The agent rules (`agent-rules.md`) reach `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` through the templates `dot_claude/CLAUDE.md.tmpl` and `dot_codex/AGENTS.md.tmpl`. omp probably reads the latter; that's inferred from its binary, not confirmed.
 
 ## Upgrading (`mise run upgrade`)
-1. Stops before changing anything if a managed file was edited outside chezmoi, such as an installer adding a PATH line to `.zshrc`, and lists the files. Keep an edit with `chezmoi re-add FILE` (or `chezmoi merge FILE`) and commit it; drop it with `chezmoi apply --force FILE`; then run it again.
+1. Installs the locked chezmoi if it is missing (after `mise run update`), then stops before pulling or applying anything if a managed file was edited outside chezmoi, such as an installer adding a PATH line to `.zshrc`, and lists the files. Keep an edit with `chezmoi re-add FILE` (or `chezmoi merge FILE`) and commit it; drop it with `chezmoi apply --force FILE`; then run it again.
 2. `mise self-update`, then `git pull --ff-only` in the chezmoi source. It never merges, rebases or stashes, so local commits or edits in the way stop it with git's explanation.
 3. `chezmoi apply`, whose scripts run `mise install --locked` (and `brew bundle` on the Mac) when `mise.lock` (or the Brewfile) changed.
 4. Homebrew upgrade on the Mac; on the Spark it only counts pending apt updates.
