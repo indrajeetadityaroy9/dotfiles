@@ -32,6 +32,13 @@ TAG="${IMAGE##*/}"; TAG="${TAG%%@*}"; TAG="${TAG//:/-}"
 USERBASE="$HOME/.local/share/spark-torch/$TAG"
 mkdir -p "$USERBASE"
 
+# Docker counts an image pulled only by digest (no tag) as dangling, and `docker image prune`
+# deletes it. So pull a pinned "name:tag@digest" image explicitly and keep its tag on it.
+case "${IMAGE##*/}" in *:*@sha256:*)
+  docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull "$IMAGE" >&2
+  docker tag "$IMAGE" "${IMAGE%@*}" 2>/dev/null || true ;;
+esac
+
 # Allocate a TTY only when stdin is a terminal (so pipes / non-interactive agents work).
 TTY_FLAGS=(-i); [ -t 0 ] && TTY_FLAGS=(-it)
 

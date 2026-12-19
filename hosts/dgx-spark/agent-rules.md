@@ -10,6 +10,7 @@ Package management has exactly one owner per layer. Follow it; never add a secon
 | Python project deps | `uv add` / `uv sync` inside the project (pyproject + uv.lock) | requirements files without a lock, `uv pip install` into system Python |
 | Any other CLI or language toolchain (go, rust, node, jq, …) | `mise use -g <tool>` (global) or `mise use <tool>` (project) | apt for dev CLIs, `curl \| sh` installers, binaries dropped into `~/.local/bin` or `/usr/local/bin` |
 | GPU / PyTorch / CUDA work | `spark-torch <cmd>` (NGC container, pinned by digest) | installing torch/CUDA wheels into host Python, changing host CUDA |
+| Docker cleanup | `docker container prune`, `docker image prune`, `docker builder prune` | `docker system prune -a`, `docker image prune -a` (`spark-torch` containers are `--rm`, so every image looks unused and all of them would be deleted) |
 | OS, driver, CUDA toolkit, firmware updates | Owner-initiated only (run it only when the owner asks). Headless: Dashboard web UI via an SSH tunnel to port 11000, or the detached CLI procedure in the dotfiles repo's `hosts/dgx-spark/README.md` "OS updates" | running `apt upgrade` in the foreground over SSH (a tailscale restart can kill dpkg mid-run), editing `/etc/apt`, adding repos/PPAs, `apt install` of nvidia-*/cuda-*/linux-* |
 
 - System Python (`/usr/bin/python3`) belongs to apt and the DGX tools. Do not install anything into it; scripts that need apt's python3-* modules call `/usr/bin/python3` explicitly.

@@ -20,6 +20,7 @@ Second machine in this repo. The shared config (zsh, git, ssh, mise toolset) app
 | Python CLIs | mise `pypi:`: huggingface-hub, ipython, plus Linux-only py-spy, trafilatura and vulture | same, with `locks/pypi-*/uv.lock` | same |
 | One-off Python libraries | `uv run --with <pkg>` (e.g. pymupdf4llm for PDF→Markdown) | ephemeral | n/a |
 | GPU / PyTorch | NGC container via `/usr/local/bin/spark-torch` (source: `hosts/dgx-spark/spark-torch`) | image digest in the script | see "Bumping the NGC image" |
+| GPU apps on other NGC images | their own project, run through `spark-torch` with `SPARK_TORCH_IMAGE`; currently `deepseek-ocr2-spark:<YY.MM>` for the pdf-to-markdown skill, in `~/deepseek-ocr2-spark`: the NGC vLLM image rebuilt as a ~6 GB layer on the pinned PyTorch image | the project's `Dockerfile`, both bases pinned by digest | the project's `setup.sh --rebuild`, with every spark-torch bump |
 | Shell | the repo's zsh (`ZDOTDIR=~/.config/zsh`, starship, atuin, zoxide, plugins pinned in `.chezmoiexternal.toml`) | this repo | `chezmoi update` |
 | Claude Code | native installer (`~/.local/share/claude/versions`) | none | self-updates |
 | omp | standalone binary `~/.local/bin/omp` | none | manual (no package channel) |
@@ -58,12 +59,15 @@ Each image is about 25 GB, so never keep two.
 
 1. `docker pull nvcr.io/nvidia/pytorch:<YY.MM>-py3`
 2. Smoke-test it: `SPARK_TORCH_IMAGE=nvcr.io/nvidia/pytorch:<YY.MM>-py3 spark-torch python -c "import torch; x=torch.randn(4096,4096,device='cuda'); print(torch.__version__, torch.isfinite(x@x).all().item())"`
-3. Pin it: look up the digest with `docker image inspect nvcr.io/nvidia/pytorch:<YY.MM>-py3 --format '{{index .RepoDigests 0}}'`, set `IMAGE=` in `hosts/dgx-spark/spark-torch`, commit, and run `chezmoi apply`. The DGX script installs it.
-4. **Remove the old image:** `docker image rm nvcr.io/nvidia/pytorch:<old>-py3`, then `docker image prune`. Also remove `~/.local/share/spark-torch/pytorch-<old>-py3` (the old image's `pip --user` packages).
+3. Pin it: look up the digest with `docker image inspect nvcr.io/nvidia/pytorch:<YY.MM>-py3 --format '{{index .RepoDigests 0}}'`, set `IMAGE=` in `hosts/dgx-spark/spark-torch` with the tag kept in front of the digest (`nvcr.io/nvidia/pytorch:<YY.MM>-py3@sha256:…`; `spark-torch` tags the image from it), commit, and run `chezmoi apply`. The DGX script installs it.
+4. **Rebuild images layered on it:** the OCR image is built on this exact PyTorch image. Set both pins in `~/deepseek-ocr2-spark/Dockerfile` to the new release and run its `setup.sh --rebuild` (see that project's README, "Image").
+5. **Remove the old image:** `docker image rm nvcr.io/nvidia/pytorch:<old>-py3`. Also remove `~/.local/share/spark-torch/pytorch-<old>-py3` (the old image's `pip --user` packages).
+
+`spark-torch` keeps the pinned image tagged as `nvcr.io/nvidia/pytorch:<YY.MM>-py3`, pulling it first if it is missing. This matters because Docker treats an image pulled only by digest as dangling, and `docker image prune` deletes it (verified on Docker 29.6).
 
 ## Storage policies
 - **journald** is capped at 500 MB (`journald-size.conf`).
 - **snaps** keep only one previous revision (`sudo snap set system refresh.retain=2`).
 - **apt** downloads are cleared with `sudo apt-get clean`, which is safe at any time.
 - **Caches:** `mise run upgrade` prunes the uv cache and superseded mise tool versions.
-- **Docker:** only the pinned NGC image is kept; check with `docker system df`.
+- **Docker:** keep the pinned NGC image (about 25 GB) and the images GPU apps build on it. Currently that is the OCR image, which adds about 6 GB. `docker system df` counts both as reclaimable only because `spark-torch` removes its containers on exit. Safe cleanup is `docker container prune`, `docker image prune` and `docker builder prune`. Never run `docker system prune -a` or `docker image prune -a`: with no container kept, they delete every image.
