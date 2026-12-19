@@ -35,21 +35,32 @@ done
 description = "scan full git history for secrets"
 run = "gitleaks git --redact --no-banner ."
 
+[tasks.test]
+description = "upgrade task and zsh startup against a throwaway HOME (tests/)"
+run = ["sh tests/upgrade.sh", "sh tests/shell.sh"]
+
 [tasks.check]
 description = "run every check (CI)"
-depends = ["lint", "render", "secrets"]
+depends = ["lint", "render", "secrets", "lock:check", "test"]
 
 [tasks.pre-commit]
 description = "git pre-commit hook: static checks + secrets in staged changes"
 depends = ["lint", "render"]
 run = "gitleaks git --staged --redact --no-banner -v ."
 
+# lock and update stage what they write: a version bump replaces sidecar directories in
+# locks/, and `git commit -a` alone would commit mise.lock without the new ones.
 [tasks.lock]
-description = "sync .config/mise/mise.lock and locks/ with config.toml"
+description = "sync .config/mise/mise.lock and locks/ with config.toml, and stage them"
 env = { MISE_GLOBAL_CONFIG_FILE = "{{config_root}}/.config/mise/config.toml" }
-run = "mise lock --global"
+run = ["mise lock --global", "git add -A -- .config/mise/mise.lock .config/mise/locks"]
+
+[tasks."lock:check"]
+description = "fail (offline) if mise.lock or its locks/ sidecars would break `mise install --locked` on either platform"
+env = { MISE_GLOBAL_CONFIG_FILE = "{{config_root}}/.config/mise/config.toml" }
+run = "mise lock --global --check >/dev/null"
 
 [tasks.update]
-description = "advance every tool in mise.lock within its config.toml request, and the SHA-pinned CI actions (3-day cooldown)"
+description = "advance every tool in mise.lock within its config.toml request, and the SHA-pinned CI actions (3-day cooldown); stages the lock files"
 env = { MISE_GLOBAL_CONFIG_FILE = "{{config_root}}/.config/mise/config.toml" }
-run = ["mise lock --global --bump", "pinact run --update --min-age 3"]
+run = ["mise lock --global --bump", "git add -A -- .config/mise/mise.lock .config/mise/locks", "pinact run --update --min-age 3"]

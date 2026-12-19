@@ -1,3 +1,4 @@
-# Linux only (managed by chezmoi): project environments never bind to the distro's /usr/bin/python3.x.
-# mise's Python is linked into uv's managed set by `mise sync python --uv`.
+# uv owns the interpreter of every project, venv and `uv tool`: never the OS's python3,
+# Homebrew's, or mise's (mise's `python` is only the default on PATH, at a versioned path
+# that moves on upgrade). uv's own installs stay put and upgrade in place per minor version.
 python-preference = "only-managed"

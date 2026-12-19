@@ -33,7 +33,10 @@ zstyle ':completion:*' cache-path "$XDG_CACHE_HOME/zsh/zcompcache"
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 (( $+commands[zoxide]   )) && eval "$(zoxide init zsh)"
-(( $+commands[starship] )) && eval "$(starship init zsh)"
+# starship's init hard-codes the path it was found at (a versioned mise install); call it by
+# name so this shell's prompt still works after that version is upgraded and pruned.
+(( $+commands[starship] )) &&
+  eval "${$(starship init zsh --print-full-init)//${commands[starship]}/starship}"
 (( $+commands[direnv]   )) && eval "$(direnv hook zsh)"
 
 # fzf before atuin: atuin takes Ctrl-R, fzf keeps Ctrl-T / Alt-C.

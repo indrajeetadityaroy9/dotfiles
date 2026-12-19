@@ -1,14 +1,21 @@
 # Global toolset (CLIs and runtimes). config.toml states intent ("latest" or a runtime
-# channel); mise.lock pins exact versions and checksums. chezmoi symlinks both into
-# ~/.config/mise, so `mise use -g tool` edits them here. After editing by hand:
-# `mise run lock`. Advance every tool within its request, and the CI action pins
-# (3-day cooldown): `mise run update`.
+# channel); mise.lock pins exact versions and checksums, and locks/ holds the pypi/npm
+# dependency graphs mise.lock refers to (commit them together). chezmoi symlinks
+# config.toml and mise.lock into ~/.config/mise, so `mise use -g tool` edits them here.
+# After editing by hand: `mise run lock`. Advance every tool within its request, and the
+# CI action pins (3-day cooldown): `mise run update`.
 # The tasks at the bottom are global: `mise run upgrade|doctor|completions` from any directory.
 # Shared by every machine; `os = [...]` limits a tool to one platform (both are locked below).
 [settings]
 lockfile = true
 lockfile_platforms = ["macos-arm64", "linux-arm64"]
 minimum_release_age = "3d"
+# `mise run` installs nothing on its own: otherwise `mise run upgrade` in a project
+# directory first installs that project's tools, before the upgrade's own steps.
+task.run_auto_install = false
+# venvs made from mise's python (`python -m venv`, pipx) point at its versioned install
+# path, so `mise prune` never removes a python; `mise uninstall python@X` does, deliberately.
+prune.exclude = ["python"]
 
 [settings.python]
 uv_venv_auto = "source"
@@ -63,12 +70,31 @@ eza    = { version = "latest", os = ["linux"] }
 "pypi:pipx" = "latest"
 
 [tasks.upgrade]
-description = "update mise itself, pull and apply dotfiles, upgrade OS packages where user-managed (Homebrew), prune superseded tool versions"
-# mise first: another machine may have written mise.lock with a newer mise.
+description = "bring this machine up to the repo: mise, dotfiles and the locked toolset, Homebrew on macOS; old tool versions are kept (`mise prune` removes them)"
+lock = "dotfiles-upgrade" # a second run waits for the first
+raw = true                # sudo and brew prompts talk to the terminal directly
 run = '''
-set -e
-mise self-update --yes
-chezmoi update
+set -eu
+# After `mise run update` the locked chezmoi may not be installed yet, and `mise run`
+# installs nothing itself (task.run_auto_install); this run's PATH predates the install.
+mise install --locked --quiet chezmoi
+PATH=$(dirname "$(mise which chezmoi)"):$PATH
+src=$(chezmoi source-path)
+
+# Stop before changing anything if a managed file was edited outside chezmoi (by hand or by
+# another tool's installer); never overwrite it and never prompt mid-run. (stdout is unused;
+# on a terminal chezmoi would first wait up to 5s for the terminal to report its colours.)
+if ! chezmoi apply --dry-run --error-on-conflict >/dev/null; then
+    echo "upgrade: stopped before pulling or applying. Edited outside chezmoi (see chezmoi diff FILE):" >&2
+    chezmoi status | awk '!/^ /' >&2
+    echo "keep an edit: chezmoi re-add FILE (or chezmoi merge FILE), commit; drop it: chezmoi apply --force FILE" >&2
+    exit 1
+fi
+
+mise self-update --yes            # first: the pulled mise.lock may need a newer mise
+git -C "$src" pull --ff-only      # never merges or rebases; git says what is in the way
+chezmoi apply --error-on-conflict # scripts: brew bundle, `mise install --locked` when their inputs changed
+
 case "$(uname -s)" in
 Darwin)
     brew update
@@ -76,13 +102,25 @@ Darwin)
     brew autoremove
     ;;
 Linux)
-    uv cache prune
-    # OS, driver and firmware updates stay owner-initiated (hosts/*/README.md "OS updates").
-    n=$(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l)
-    echo "apt: $n package(s) pending; OS updates are owner-initiated"
+    # OS, driver and firmware updates stay owner-initiated (hosts/dgx-spark/README.md "OS updates").
+    echo "apt: $(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l) package(s) upgradable; OS updates are owner-initiated"
     ;;
 esac
-mise prune --yes
+
+missing=$(mise ls --global --missing)
+[ -z "$missing" ] || { echo "mise: not installed: $missing" >&2; exit 1; }
+# `true`, not `exit`: exit would return the status of .zshrc's last line. TERM: starship
+# complains on TERM=dumb (agents).
+if ! out=$(TERM=xterm-256color zsh -i -c true 2>&1 </dev/null) || [ -n "$out" ]; then
+    echo "zsh: a new interactive shell fails or prints:" >&2
+    printf '%s\n' "$out" >&2
+    exit 1
+fi
+
+# Old versions stay: open shells, venvs and running jobs may still use them.
+n=$(mise ls --prunable | wc -l)
+[ "$n" -eq 0 ] || echo "mise: $n superseded tool version(s) kept; list: mise prune --dry-run, remove: mise prune"
+git -C "$src" status --porcelain -- .config/mise | sed 's/^/not committed (other machines need it): /'
 '''
 
 [tasks.doctor]
@@ -90,7 +128,14 @@ description = "report drift between this machine and the dotfiles repo"
 run = '''
 rc=0
 st=$(chezmoi status)
-[ -z "$st" ] || { echo "chezmoi: managed files changed outside the repo (chezmoi diff):"; echo "$st"; rc=1; }
+[ -z "$st" ] || { echo "chezmoi: home differs from the repo (chezmoi diff; first column M/D/A = edited outside chezmoi):"; echo "$st"; rc=1; }
+lock=$(git -C "$(chezmoi source-path)" status --porcelain -- .config/mise)
+[ -z "$lock" ] || { echo "dotfiles: .config/mise not committed; a locked install elsewhere fails without it:"; echo "$lock"; rc=1; }
+mise lock --check --global >/dev/null || rc=1
+shims=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims
+for f in "$HOME"/.local/bin/*; do
+    [ ! -e "$shims/${f##*/}" ] || { echo "shadows mise's ${f##*/} wherever ~/.local/bin comes first (zsh -c, ssh): $f"; rc=1; }
+done
 if command -v brew >/dev/null 2>&1; then
     brewfile="$(chezmoi source-path)/Brewfile"
     brew bundle check --no-upgrade --file "$brewfile" >/dev/null ||
@@ -112,8 +157,9 @@ dir="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/completions"
 tmp=$(mktemp -d)
 gen() {
     f=$1; shift
+    command -v "$1" >/dev/null || return 0 # not on this platform
     "$@" >"$tmp/$f" 2>/dev/null && [ -s "$tmp/$f" ] ||
-        { rm -f "$tmp/$f"; echo "completions: skipped $f" >&2; }
+        { rm -f "$tmp/$f"; echo "completions: $1 failed to generate $f" >&2; }
 }
 gen _atuin    atuin gen-completions --shell zsh
 gen _bat      bat --completion zsh

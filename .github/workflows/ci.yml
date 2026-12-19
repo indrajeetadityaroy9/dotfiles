@@ -24,22 +24,14 @@ jobs:
           install: false
           minimum_release_age: 3d
 
-      # Before any `mise install` (with lockfile = true it rewrites mise.lock). Fail only
-      # on version drift, not on metadata a newer mise rewrites.
-      - name: check mise.lock
-        run: |
-          drift=$(mise run lock --dry-run --json)
-          [ "$drift" = "[]" ] && exit 0
-          echo "$drift"
-          echo "::error::mise.lock is stale; run 'mise run lock' and commit"
-          exit 1
-
-      # Linux: the lint task syntax-checks zsh files, and the DGX marker makes the
+      # Linux: the lint and test tasks need zsh, and the DGX marker makes the
       # DGX-gated templates render (and get shellchecked) instead of rendering empty.
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq zsh
           sudo touch /etc/dgx-release
 
-      - run: mise install --locked chezmoi gitleaks shellcheck
+      # `mise run check` includes `mise lock --check`: mise.lock, its committed locks/
+      # sidecars and both platforms' entries must satisfy a locked install.
+      - run: mise install --locked chezmoi gitleaks jq shellcheck starship
       - run: mise run check
