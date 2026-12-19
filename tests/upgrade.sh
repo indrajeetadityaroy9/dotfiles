@@ -41,6 +41,9 @@ git init -q --bare "$T/remote.git"
 git clone -q "$T/remote.git" "$T/work" 2>/dev/null
 mkdir -p "$T/work/.chezmoiscripts"
 echo lock >"$T/work/.chezmoiignore"
+# Keep the host's /etc/zsh files out of the upgrade's zsh check: Ubuntu's zshrc runs compinit,
+# which aborts on the CI runner's insecure directories. (The repo's .zshenv skips it too.)
+echo 'unsetopt GLOBAL_RCS' >"$T/work/dot_zshenv"
 cat >"$T/work/.chezmoiscripts/run_onchange_after_20-install.sh.tmpl" <<'EOF'
 #!/bin/sh
 # lock: {{ include "lock" | sha256sum }}
