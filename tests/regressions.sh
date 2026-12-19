@@ -24,12 +24,14 @@ zsh_in() { # PATH, then zsh's arguments
     shift
     (cd "$T" && env -i HOME="$zhome" TERM=xterm-256color PATH="$p" zsh "$@" 2>&1 </dev/null)
 }
-out=$(zsh_in /usr/bin:/bin -ilc exit)
+# `true`, not `exit`: exit returns the status of the last startup line (macOS has no
+# /etc/zlogin after it, so a false `[[ -r plugin ]] && source` there would leak out).
+out=$(zsh_in /usr/bin:/bin -ilc true) || fail "zsh without optional tools exits non-zero" "$out"
 [ -z "$out" ] || fail "zsh without optional tools prints" "$out"
 # starship found in a versioned directory (mise activate's PATH), with the shims later on PATH.
 ln -s "$starship" "$T/v1/starship"
 ln -s "$starship" "$T/shims/starship"
-out=$(zsh_in "$T/v1:$T/shims:/usr/bin:/bin" -ic "rm -r '$T/v1'; print -rP -- \"\$PROMPT\"")
+out=$(zsh_in "$T/v1:$T/shims:/usr/bin:/bin" -ic "rm -r '$T/v1'; print -rP -- \"\$PROMPT\"") || :
 case $out in
 *'no such file'* | *'not found'* | *ERROR* | '') fail "prompt after starship was pruned" "$out" ;;
 esac
