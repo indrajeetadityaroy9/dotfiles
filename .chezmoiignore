@@ -1,4 +1,5 @@
 Brewfile
+README.md
 bootstrap.sh
 mise.toml
 hosts
@@ -20,6 +21,8 @@ tests
 {{- if ne .chezmoi.os "darwin" }}
 .config/ghostty
 {{- end }}
+# Agent rules only where chezmoi already manages them: taking over an existing, unmanaged
+# ~/.claude/CLAUDE.md or ~/.codex/AGENTS.md (the Mac's) would replace it without asking.
 {{- if not (stat "/etc/dgx-release") }}
 .claude
 .codex

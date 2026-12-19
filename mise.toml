@@ -1,15 +1,18 @@
-# Repo tasks. Tools come from .config/mise/config.toml, which chezmoi symlinks
-# into ~/.config/mise, so it is both this repo's toolset and the global one.
+# Repo tasks. The toolset is .config/mise/config.toml, which chezmoi symlinks to
+# ~/.config/mise/config.toml; naming it here also makes a fresh checkout (CI) use it.
+[env]
+MISE_GLOBAL_CONFIG_FILE = "{{config_root}}/.config/mise/config.toml"
 
 [tasks.lint]
-description = "shellcheck sh/bash scripts (found by shebang; templates are checked by render); syntax-check zsh and ssh configs"
+description = "shellcheck scripts (found by shebang; templates are checked by render), zsh and ssh syntax, mise.lock against config.toml and locks/ (offline)"
 run = """
-scripts=$(git ls-files ':!:*.tmpl' | while read -r f; do
-    if head -n1 "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then echo "$f"; fi
+scripts=$(git ls-files --cached --others --exclude-standard ':!:*.tmpl' | while read -r f; do
+    if [ -f "$f" ] && head -n1 "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then echo "$f"; fi
 done)
 shellcheck $scripts
 for f in $(git ls-files dot_zshenv 'dot_config/zsh/*'); do zsh -n "$f"; done
 ssh -T -G -F private_dot_ssh/private_config github.com >/dev/null
+mise lock --global --check >/dev/null
 """
 
 [tasks.render]
@@ -17,10 +20,11 @@ description = "render every template; syntax-check rendered scripts and git conf
 run = """
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT
-for t in $(git ls-files '*.tmpl'); do
+chezmoi --source . execute-template --init --promptString "Git author name=ci" \
+    --promptString "Git author email=ci@example.com" <.chezmoi.toml.tmpl >/dev/null
+for t in $(git ls-files '*.tmpl' ':!:.chezmoi.toml.tmpl'); do
     chezmoi --source . --override-data '{"git_name":"ci","git_email":"ci@example.com"}' \
-        execute-template --init --promptString "Git author name=ci" --promptString "Git author email=ci@example.com" \
-        <"$t" >"$out" || { echo "FAILED: $t"; exit 1; }
+        execute-template <"$t" >"$out" || { echo "FAILED: $t"; exit 1; }
     # OS- or host-gated templates render to nothing elsewhere; chezmoi skips them, so do we.
     if ! grep -q '[^[:space:]]' "$out"; then echo "skip (empty here): $t"; continue; fi
     case "$t" in
@@ -36,31 +40,24 @@ description = "scan full git history for secrets"
 run = "gitleaks git --redact --no-banner ."
 
 [tasks.test]
-description = "upgrade task and zsh startup against a throwaway HOME (tests/)"
-run = ["sh tests/upgrade.sh", "sh tests/shell.sh"]
+description = "regressions from the upgrade incident, in a throwaway HOME"
+run = "sh tests/regressions.sh"
 
 [tasks.check]
 description = "run every check (CI)"
-depends = ["lint", "render", "secrets", "lock:check", "test"]
+depends = ["lint", "render", "secrets", "test"]
 
 [tasks.pre-commit]
 description = "git pre-commit hook: static checks + secrets in staged changes"
 depends = ["lint", "render"]
 run = "gitleaks git --staged --redact --no-banner -v ."
 
-# lock and update stage what they write: a version bump replaces sidecar directories in
-# locks/, and `git commit -a` alone would commit mise.lock without the new ones.
+# Both stage what they write: a version bump replaces sidecar directories in locks/, and
+# `git commit -a` alone would leave the new ones out.
 [tasks.lock]
-description = "sync .config/mise/mise.lock and locks/ with config.toml, and stage them"
-env = { MISE_GLOBAL_CONFIG_FILE = "{{config_root}}/.config/mise/config.toml" }
+description = "sync mise.lock and locks/ with config.toml, and stage them"
 run = ["mise lock --global", "git add -A -- .config/mise/mise.lock .config/mise/locks"]
 
-[tasks."lock:check"]
-description = "fail (offline) if mise.lock or its locks/ sidecars would break `mise install --locked` on either platform"
-env = { MISE_GLOBAL_CONFIG_FILE = "{{config_root}}/.config/mise/config.toml" }
-run = "mise lock --global --check >/dev/null"
-
 [tasks.update]
-description = "advance every tool in mise.lock within its config.toml request, and the SHA-pinned CI actions (3-day cooldown); stages the lock files"
-env = { MISE_GLOBAL_CONFIG_FILE = "{{config_root}}/.config/mise/config.toml" }
+description = "advance every tool within its config.toml request and the SHA-pinned CI actions (3-day minimum age); stages the lock files"
 run = ["mise lock --global --bump", "git add -A -- .config/mise/mise.lock .config/mise/locks", "pinact run --update --min-age 3"]

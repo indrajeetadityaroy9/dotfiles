@@ -4,11 +4,11 @@ fi
 
 # postgresql@17 is keg-only: Homebrew doesn't link psql and friends into its bin.
 [[ -d $HOMEBREW_PREFIX/opt/postgresql@17/bin ]] && path=("$HOMEBREW_PREFIX/opt/postgresql@17/bin" $path)
-path=("$HOME/.local/bin" $path)
+# What `mise activate zsh --shims` prints, without running it: login shells that never
+# become interactive (IDEs, agents) still find mise's tools.
+path=("$XDG_DATA_HOME/mise/shims" "$HOME/.local/bin" $path)
 
 [[ -d $HOME/Library/Android/sdk ]] && export ANDROID_HOME="$HOME/Library/Android/sdk"
-
-(( $+commands[mise] )) && eval "$(mise activate zsh --shims)"
 
 # Machine-local additions (not in the repo), e.g. app-installed PATH hooks.
 [[ -r $ZDOTDIR/zprofile.local ]] && source "$ZDOTDIR/zprofile.local"
