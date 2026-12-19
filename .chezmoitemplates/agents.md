@@ -15,5 +15,5 @@ Dotfiles, toolchains and these rules come from the chezmoi repo at `~/.local/sha
 - **GPU, PyTorch, CUDA:** `spark-torch <cmd>` (NGC container pinned by digest; the repo's `hosts/dgx-spark/README.md`). Never install torch or CUDA wheels into host Python, and never change host CUDA, drivers, apt sources or firmware.
 - **System Python** (`/usr/bin/python3`) belongs to apt and the DGX tools.
 - **OS, driver, CUDA and firmware updates:** only when the owner asks, by the README's procedure.
-- **Docker cleanup:** `docker container prune`, `docker image prune`, `docker builder prune`; never `docker system prune -a` or `docker image prune -a` (every image looks unused).
+- **Docker:** never `docker system prune -a` or `docker image prune -a`: `spark-torch` removes its containers, so the pinned NGC and OCR images always look unused.
 {{- end }}

@@ -9,9 +9,11 @@ The NVIDIA-specific part of the repo; the shared setup and its owners are in the
 | Layer | Owner | Update |
 |---|---|---|
 | OS, kernel, NVIDIA driver, CUDA toolkit 13.0, firmware, Docker engine, nvidia-container-toolkit | apt (Ubuntu + NVIDIA dgx/spark/cuda/nvhpc repos, vendor pins) | owner-initiated: see "OS updates" |
+| GPU devices for containers (CDI) | the toolkit's `nvidia-cdi-refresh`, which rewrites `/var/run/cdi/nvidia.yaml` at boot and on driver changes. Never add a generated spec to `/etc/cdi`: a stale one there once pointed at the wrong device node | automatic |
+| CUDA on PATH | NVIDIA's `/etc/profile.d/nv_paths.sh`, which only bash login shells read; the shared zsh setup leaves CUDA out. A project that compiles CUDA on the host sets `CUDA_HOME` and `PATH` in its own `mise.toml` `[env]` | with the OS |
 | System services and apps | apt: tailscale; ghostty (PPA), kept only for the `xterm-ghostty` terminfo that SSH sessions from Ghostty need; earlyoom, sshfs, tree, TeX + pandoc | with the OS updates |
 | System Python 3.12 | apt only (dgx-dashboard needs python3-pip) | with the OS |
-| GPU / PyTorch | NGC container via `/usr/local/bin/spark-torch` (source: `hosts/dgx-spark/spark-torch`, pinned by digest) | see "Bumping the NGC image" |
+| GPU / PyTorch | NGC container via `/usr/local/bin/spark-torch` (source: `hosts/dgx-spark/spark-torch`, pinned by digest). `pip install --user` inside it is shared by everything run on that image; a project's own dependencies go in its venv (`uv venv --system-site-packages` inside the container keeps the image's torch) or its own image | see "Bumping the NGC image" |
 | GPU apps on other NGC images | their own project, run through `spark-torch` with `SPARK_TORCH_IMAGE`; currently `deepseek-ocr2-spark:<YY.MM>` for the pdf-to-markdown skill, in `~/deepseek-ocr2-spark`: the NGC vLLM image rebuilt as a ~6 GB layer on the pinned PyTorch image | the project's `setup.sh --rebuild`, with every spark-torch bump |
 | nvtop 3.3.2 | source build from `~/projects/nvtop` → `/usr/local/bin/nvtop` (apt has only 3.0.2) | `git pull && cmake --build build && sudo cmake --install build` (needs `libncurses-dev`) |
 | Secrets | `~/.config/secrets/` (700/600); HF token in `~/.cache/huggingface/token` | never in the repo |
@@ -59,4 +61,5 @@ Each image is about 25 GB, so never keep two.
 - **snaps** keep only one previous revision (`sudo snap set system refresh.retain=2`).
 - **apt** downloads are cleared with `sudo apt-get clean`, which is safe at any time.
 - **Tool versions and caches:** see the README's "Routine" section.
-- **Docker:** keep the pinned NGC image (about 25 GB) and the images GPU apps build on it. Currently that is the OCR image, which adds about 6 GB. `docker system df` counts both as reclaimable only because `spark-torch` removes its containers on exit. Safe cleanup is `docker container prune`, `docker image prune` and `docker builder prune`. Never run `docker system prune -a` or `docker image prune -a`: with no container kept, they delete every image.
+- **Hugging Face cache:** the OCR model (`~/deepseek-ocr2-spark/versions.env`) is downloaded by commit, so `hf cache prune` treats it as detached and deletes it. Remove other repos with `hf cache rm`; `~/deepseek-ocr2-spark/setup.sh` re-downloads the model if it goes missing.
+- **Docker:** keep the pinned NGC image (about 25 GB) and the images built on it, currently the OCR image (about 6 GB more). Containers, volumes and build cache can stay while a project uses them. Never run `docker system prune -a` or `docker image prune -a`: `spark-torch` removes its containers on exit, so both images always look unused.
