@@ -58,7 +58,7 @@ Each image is about 25 GB, so never keep two.
 1. `docker pull nvcr.io/nvidia/pytorch:<YY.MM>-py3`
 2. Smoke-test it: `SPARK_TORCH_IMAGE=nvcr.io/nvidia/pytorch:<YY.MM>-py3 spark-torch python -c "import torch; x=torch.randn(4096,4096,device='cuda'); print(torch.__version__, torch.isfinite(x@x).all().item())"`
 3. Pin it: look up the digest with `docker image inspect nvcr.io/nvidia/pytorch:<YY.MM>-py3 --format '{{index .RepoDigests 0}}'`, set `IMAGE=` in `hosts/dgx-spark/spark-torch` with the tag kept in front of the digest (`nvcr.io/nvidia/pytorch:<YY.MM>-py3@sha256:…`; `spark-torch` tags the image from it), commit, and run `chezmoi apply`. The DGX script installs it.
-4. **Rebuild images layered on it:** the OCR image is built on this exact PyTorch image. Set both pins in `~/pdf2md/Dockerfile` to the new release and run `pdf2md setup --rebuild` (see that project's README, "Image").
+4. **Rebuild images layered on it:** the OCR image is built on this exact PyTorch image. Set both pins in `~/pdf2md/Dockerfile` to the new release and run `pdf2md setup --rebuild` (the Dockerfile's header explains the layering).
 5. **Remove the old image:** `docker image rm nvcr.io/nvidia/pytorch:<old>-py3`. Also remove `~/.local/share/spark-torch/pytorch-<old>-py3` (the old image's `pip --user` packages).
 
 `spark-torch` keeps the pinned image tagged as `nvcr.io/nvidia/pytorch:<YY.MM>-py3`, pulling it first if it is missing. This matters because Docker treats an image pulled only by digest as dangling, and `docker image prune` deletes it (verified on Docker 29.6).
