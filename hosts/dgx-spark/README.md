@@ -14,7 +14,7 @@ The NVIDIA-specific part of the repo; the shared setup and its owners are in the
 | System services and apps | apt: tailscale; ghostty (PPA), kept only for the `xterm-ghostty` terminfo that SSH sessions from Ghostty need; earlyoom, sshfs, tree, TeX + pandoc | with the OS updates |
 | System Python 3.12 | apt only (dgx-dashboard needs python3-pip) | with the OS |
 | GPU / PyTorch | NGC container via `/usr/local/bin/spark-torch` (source: `hosts/dgx-spark/spark-torch`, pinned by digest). `pip install --user` inside it is shared by everything run on that image; a project's own dependencies go in its venv (`uv venv --system-site-packages` inside the container keeps the image's torch) or its own image | see "Bumping the NGC image" |
-| GPU apps on other NGC images | their own project, run through `spark-torch` with `SPARK_TORCH_IMAGE`; currently `deepseek-ocr2-spark:<YY.MM>` for the pdf-to-markdown skill, in `~/deepseek-ocr2-spark`: the NGC vLLM image rebuilt as a ~6 GB layer on the pinned PyTorch image | the project's `setup.sh --rebuild`, with every spark-torch bump |
+| GPU apps on other NGC images | their own project; currently `deepseek-ocr2-spark:<YY.MM>` for the pdf-to-markdown skill, in `~/deepseek-ocr2-spark`: the NGC vLLM image as a ~6 GB layer on the pinned PyTorch image, serving MinerU's OCR model only while a conversion runs (arXiv papers skip OCR and are built from their LaTeX source) | the project's `setup.sh --rebuild`, with every spark-torch bump |
 | nvtop 3.3.2 | source build from `~/projects/nvtop` → `/usr/local/bin/nvtop` (apt has only 3.0.2) | `git pull && cmake --build build && sudo cmake --install build` (needs `libncurses-dev`) |
 | Secrets | `~/.config/secrets/` (700/600); HF token in `~/.cache/huggingface/token` | never in the repo |
 
@@ -68,5 +68,4 @@ Each image is about 25 GB, so never keep two.
 - **snaps** keep only one previous revision (`sudo snap set system refresh.retain=2`).
 - **apt** downloads are cleared with `sudo apt-get clean`, which is safe at any time.
 - **Tool versions and caches:** see the README's "Routine" section.
-- **Hugging Face cache:** the OCR model (`~/deepseek-ocr2-spark/versions.env`) is downloaded by commit, so `hf cache prune` treats it as detached and deletes it. Remove other repos with `hf cache rm`; `~/deepseek-ocr2-spark/setup.sh` re-downloads the model if it goes missing.
 - **Docker:** keep the pinned NGC image (about 25 GB) and the images built on it, currently the OCR image (about 6 GB more). Containers, volumes and build cache can stay while a project uses them. Never run `docker system prune -a` or `docker image prune -a`: `spark-torch` removes its containers on exit, so both images always look unused.
