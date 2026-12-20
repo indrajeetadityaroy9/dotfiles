@@ -28,6 +28,13 @@ The NVIDIA-specific part of the repo; the shared setup and its owners are in the
    ```sh
    mise exec chezmoi -- chezmoi init --apply --promptString "Git author name=…" --promptString "Git author email=…@users.noreply.github.com" https://github.com/indrajeetadityaroy9/dotfiles.git
    ```
+4. **Opt out of reporting and X11 forwarding.** Stop NVIDIA telemetry, Ubuntu's automatic crash reports and its news fetch, and turn off X11 forwarding. The DGX Dashboard's analytics switch can show the wrong state, so the service state is what counts.
+
+   ```sh
+   sudo systemctl disable --now nvidia-dgx-telemetry apport-autoreport.path apport-autoreport.timer motd-news.timer
+   ubuntu-report -f send no
+   printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\nX11Forwarding no\n' | sudo tee /etc/ssh/sshd_config.d/00-hardening.conf
+   ```
 
 ## OS updates (owner-initiated; headless)
 Either of NVIDIA's two documented paths:
