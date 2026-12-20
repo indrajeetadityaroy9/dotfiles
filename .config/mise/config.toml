@@ -1,7 +1,7 @@
 # Global toolset, shared by both machines (`os = [...]` limits a tool to one). mise.lock pins
 # versions and checksums for both platforms; locks/ holds the pypi/npm dependency graphs it
 # references, so commit them together. chezmoi symlinks this file and mise.lock into
-# ~/.config/mise. Workflows: README.md.
+# ~/.config/mise.
 [settings]
 lockfile = true
 lockfile_platforms = ["macos-arm64", "linux-arm64"]
