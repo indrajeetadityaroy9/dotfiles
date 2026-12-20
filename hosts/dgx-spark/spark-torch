@@ -1,22 +1,7 @@
 #!/usr/bin/env bash
-# spark-torch: NVIDIA's NGC PyTorch container on the DGX Spark (GB10 / sm_121), so GPU
-# libraries never live on the host. $HOME is mounted at its real path and the program runs
-# as you; credentials and host-only tool config are masked. `pip install --user` inside
-# persists per image in ~/.local/share/spark-torch/<tag>.
-#
-#   spark-torch                              # shell
-#   spark-torch python train.py              # a program; stdout carries no NGC banner
-#   SPARK_TORCH_IMAGE=<image> spark-torch …  # another image, e.g. one built on this one
-#
-# Source: hosts/dgx-spark/spark-torch in the dotfiles repo; chezmoi installs it.
 set -euo pipefail
-
-# 26.11: torch 2.15.0a0, CUDA 13.5, Python 3.12; smoke-tested on driver 580.178.04.
-# ~/pdf2md/setup.sh reads the pin from this line.
 IMAGE="${SPARK_TORCH_IMAGE:-nvcr.io/nvidia/pytorch:26.11-py3@sha256:0d31ce7e80cda1b1f07357004530a2f41d6754a6ddae28af508134c63c59fe0b}"
 
-# An image pulled only by digest stays untagged, and `docker image prune` deletes it: keep
-# the pinned image tagged, pulling it first if it is missing.
 case "${IMAGE##*/}" in *:*@sha256:*)
   docker tag "$IMAGE" "${IMAGE%@*}" 2>/dev/null ||
     { docker pull "$IMAGE" >&2 && docker tag "$IMAGE" "${IMAGE%@*}"; } ;;
@@ -25,8 +10,6 @@ tag="${IMAGE##*/}"; tag="${tag%%@*}"
 
 mounts=(-v "$HOME:$HOME")
 case "$PWD" in "$HOME" | "$HOME"/*) ;; *) mounts+=(-v "$PWD:$PWD") ;; esac
-# Empty tmpfs over existing dirs only (Docker would create missing ones root-owned). Host uv
-# settings would make uv in the container skip the image's torch-bearing Python.
 for d in .ssh .docker .config/gh .config/secrets .config/uv; do
   [ -d "$HOME/$d" ] && mounts+=(--mount "type=tmpfs,destination=$HOME/$d")
 done
@@ -34,7 +17,6 @@ done
 tty=(-i); [ -t 0 ] && tty=(-it)
 [ $# -gt 0 ] || set -- bash
 
-# --entrypoint bypasses nvidia_entrypoint.sh and its banner; the flags are NVIDIA's for PyTorch.
 exec docker run --rm "${tty[@]}" --gpus all \
   --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
   --user "$(id -u):$(id -g)" -e HOME -e HF_HOME -e PYTHONUSERBASE="$HOME/.local/share/spark-torch/${tag//:/-}" \

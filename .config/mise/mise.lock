@@ -335,23 +335,6 @@ aube = { path = "locks/npm-corepack/0.37.0", digest = "sha256:50815b5ce512883f80
 backend = "npm:corepack"
 specifiers = ["latest"]
 
-[[tools.pinact]]
-version = "5.0.2"
-backend = "aqua:suzuki-shunsuke/pinact"
-specifiers = ["latest"]
-
-[tools.pinact."platforms.linux-arm64"]
-checksum = "sha256:326e27f5b3b5fca21e6a169b2785ba2023df3dd9ee82dd0f4e438cb1220b68d7"
-url = "https://github.com/suzuki-shunsuke/pinact/releases/download/v5.0.2/pinact_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/suzuki-shunsuke/pinact/releases/assets/675205656"
-provenance = "github-attestations"
-
-[tools.pinact."platforms.macos-arm64"]
-checksum = "sha256:9b9545d53376654005daaee5ab736d579887205ca3df99925c8fe8358c6e7fdb"
-url = "https://github.com/suzuki-shunsuke/pinact/releases/download/v5.0.2/pinact_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/suzuki-shunsuke/pinact/releases/assets/675205643"
-provenance = "github-attestations"
-
 [[tools."pypi:huggingface-hub"]]
 version = "2.7.0"
 backend = "pypi:huggingface-hub"

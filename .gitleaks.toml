@@ -10,8 +10,8 @@ regex = '''[A-Za-z0-9][A-Za-z0-9-]*\.(?:[A-Za-z0-9-]+\.)?ts\.net'''
 id = "ssh-concrete-hostname"
 description = "SSH HostName — belongs in ~/.ssh/config.d, not this repo"
 regex = '''(?i)^[ \t]*HostName[ \t]+\S+'''
-  [rules.allowlist]
-  regexes = ['''(?i)HostName[ \t]+github\.com''']
+[rules.allowlist]
+regexes = ['''(?i)HostName[ \t]+github\.com''']
 
 [[rules]]
 id = "private-ipv4"

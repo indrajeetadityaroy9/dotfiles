@@ -3,8 +3,6 @@ bootstrap.sh
 mise.toml
 hosts
 tests
-
-# Secrets and machine-local files: never managed.
 .ssh/id_*
 .ssh/known_hosts*
 .ssh/authorized_keys
@@ -12,16 +10,12 @@ tests
 .ssh/sockets/*
 .config/gh
 **/?*.local
-
-# Per-machine targets (this file is a template).
 {{- if ne .chezmoi.os "linux" }}
 .profile
 {{- end }}
 {{- if ne .chezmoi.os "darwin" }}
 .config/ghostty
 {{- end }}
-# Agent rules only where chezmoi already manages them: taking over an existing, unmanaged
-# ~/.claude/CLAUDE.md or ~/.codex/AGENTS.md (the Mac's) would replace it without asking.
 {{- if not (stat "/etc/dgx-release") }}
 .claude
 .codex

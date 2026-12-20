@@ -1,5 +1,3 @@
-# macOS: native libraries, services, fonts, apps, and CLIs mise has no macOS build of (btop, eza).
-# `chezmoi apply` runs `brew bundle` whenever this file changes; `mise run doctor` lists drift.
 brew "automake"
 brew "btop"
 brew "cmake"

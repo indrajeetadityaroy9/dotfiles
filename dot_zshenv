@@ -2,18 +2,10 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
-
 export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
-
-typeset -U path fpath
-
 export VISUAL=hx
 export EDITOR="$VISUAL"
-
-# Linux: every zsh, including the non-interactive `zsh -c` that agents and `ssh host cmd`
-# use (it never reads zprofile), gets mise's shims and user bins here, shims first so a stray
-# binary in ~/.local/bin can't shadow a locked tool. Ubuntu's /etc/zsh/zshrc runs compinit
-# before ours; skip it (our zshrc runs its own).
+typeset -U path fpath
 if [[ $OSTYPE == linux* ]]; then
   skip_global_compinit=1
   path=("$XDG_DATA_HOME/mise/shims" "$HOME/.local/bin" $path)

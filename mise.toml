@@ -1,10 +1,7 @@
-# Repo tasks. The toolset is .config/mise/config.toml, which chezmoi symlinks to
-# ~/.config/mise/config.toml; naming it here also makes a fresh checkout (CI) use it.
 [env]
 MISE_GLOBAL_CONFIG_FILE = "{{config_root}}/.config/mise/config.toml"
 
 [tasks.lint]
-description = "shellcheck scripts (found by shebang; templates are checked by render), zsh and ssh syntax, mise.lock against config.toml and locks/ (offline)"
 run = """
 scripts=$(git ls-files --cached --others --exclude-standard ':!:*.tmpl' | while read -r f; do
     if [ -f "$f" ] && head -n1 "$f" | grep -qE '^#!.*[/ ](ba|da)?sh( |$)'; then echo "$f"; fi
@@ -16,7 +13,6 @@ mise lock --global --check >/dev/null
 """
 
 [tasks.render]
-description = "render every template; syntax-check rendered scripts and git config"
 run = """
 out=$(mktemp)
 trap 'rm -f "$out"' EXIT
@@ -25,7 +21,6 @@ chezmoi --source . execute-template --init --promptString "Git author name=ci" \
 for t in $(git ls-files '*.tmpl' ':!:.chezmoi.toml.tmpl'); do
     chezmoi --source . --override-data '{"git_name":"ci","git_email":"ci@example.com"}' \
         execute-template <"$t" >"$out" || { echo "FAILED: $t"; exit 1; }
-    # OS- or host-gated templates render to nothing elsewhere; chezmoi skips them, so do we.
     if ! grep -q '[^[:space:]]' "$out"; then echo "skip (empty here): $t"; continue; fi
     case "$t" in
         *.sh.tmpl) sh -n "$out" && shellcheck "$out" ;;
@@ -36,28 +31,20 @@ done
 """
 
 [tasks.secrets]
-description = "scan full git history for secrets"
 run = "gitleaks git --redact --no-banner ."
 
 [tasks.test]
-description = "regressions from the upgrade incident, in a throwaway HOME"
 run = "sh tests/regressions.sh"
 
 [tasks.check]
-description = "run every check (CI)"
 depends = ["lint", "render", "secrets", "test"]
 
 [tasks.pre-commit]
-description = "git pre-commit hook: static checks + secrets in staged changes"
 depends = ["lint", "render"]
 run = "gitleaks git --staged --redact --no-banner -v ."
 
-# Both stage what they write: a version bump replaces sidecar directories in locks/, and
-# `git commit -a` alone would leave the new ones out.
 [tasks.lock]
-description = "sync mise.lock and locks/ with config.toml, and stage them"
 run = ["mise lock --global", "git add -A -- .config/mise/mise.lock .config/mise/locks"]
 
 [tasks.update]
-description = "advance every tool within its config.toml request and the SHA-pinned CI actions (3-day minimum age); stages the lock files"
-run = ["mise lock --global --bump", "git add -A -- .config/mise/mise.lock .config/mise/locks", "pinact run --update --min-age 3"]
+run = ["mise lock --global --bump", "git add -A -- .config/mise/mise.lock .config/mise/locks"]

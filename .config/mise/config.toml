@@ -1,69 +1,57 @@
-# Global toolset, shared by both machines (`os = [...]` limits a tool to one). mise.lock pins
-# versions and checksums for both platforms; locks/ holds the pypi/npm dependency graphs it
-# references, so commit them together. chezmoi symlinks this file and mise.lock into
-# ~/.config/mise.
 [settings]
 lockfile = true
 lockfile_platforms = ["macos-arm64", "linux-arm64"]
 minimum_release_age = "3d"
-# venvs built on mise's python (`python -m venv`, pipx) point at its versioned path.
 prune.exclude = ["python"]
 
 [settings.python]
 uv_venv_auto = "source"
 
 [tools]
-uv     = "latest"
+uv = "latest"
 python = "3.14"
-
-atuin      = "latest"
-bat        = "latest"
-chezmoi    = "latest"
-codex      = "latest"
-delta      = "latest"
+atuin = "latest"
+bat = "latest"
+chezmoi = "latest"
+codex = "latest"
+delta = "latest"
 difftastic = "latest"
-direnv     = "latest"
-dua        = "latest"
-fastfetch  = "latest"
-fd         = "latest"
-fzf        = "latest"
-gh         = "latest"
-git-lfs    = "latest"
-gitleaks   = "latest"
-helix      = "latest"
-jq         = "latest"
-lazygit    = "latest"
-pinact     = "latest"
-ripgrep    = "latest"
-ruff       = "latest"
+direnv = "latest"
+dua = "latest"
+fastfetch = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+git-lfs = "latest"
+gitleaks = "latest"
+helix = "latest"
+jq = "latest"
+lazygit = "latest"
+ripgrep = "latest"
+ruff = "latest"
 shellcheck = "latest"
-starship   = "latest"
-tealdeer   = "latest"
-ty         = "latest"
-xh         = "latest"
-yq         = "latest"
-zoxide     = "latest"
-
+starship = "latest"
+tealdeer = "latest"
+ty = "latest"
+xh = "latest"
+yq = "latest"
+zoxide = "latest"
 "pypi:huggingface-hub" = "latest"
-"pypi:ipython"         = "latest"
-"pypi:py-spy"          = "latest"
-"pypi:trafilatura"     = "latest"
-"pypi:vulture"         = "latest"
-
-# macOS only.
-node           = { version = "lts",        os = ["macos"] }
-rust           = { version = "stable",     os = ["macos"] }
-java           = { version = "temurin-21", os = ["macos"] }
-"npm:corepack" = { version = "latest",     os = ["macos"] }
-# Linux only: no macOS builds upstream, so the Brewfile has them there.
+"pypi:ipython" = "latest"
+"pypi:py-spy" = "latest"
+"pypi:trafilatura" = "latest"
+"pypi:vulture" = "latest"
+node = { version = "lts", os = ["macos"] }
+rust = { version = "stable", os = ["macos"] }
+java = { version = "temurin-21", os = ["macos"] }
+"npm:corepack" = { version = "latest", os = ["macos"] }
 btop = { version = "latest", os = ["linux"] }
-eza  = { version = "latest", os = ["linux"] }
+eza = { version = "latest", os = ["linux"] }
 
 [tasks.upgrade]
-description = "mise, dotfiles and their locked tools, then Homebrew on macOS; never removes tool versions"
 run = '''
-mise self-update --yes   # before the pull: the new mise.lock may need a newer mise
-chezmoi update           # asks (or fails without a terminal) if a managed file was edited locally
+mise self-update --yes
+chezmoi update
 if [ "$(uname -s)" = Darwin ]; then
     brew update
     brew upgrade
@@ -72,7 +60,6 @@ fi
 '''
 
 [tasks.doctor]
-description = "report drift between this machine and the dotfiles repo"
 run = '''
 rc=0
 st=$(chezmoi status)
@@ -83,7 +70,6 @@ if command -v brew >/dev/null 2>&1; then
     brewfile="$(chezmoi source-path)/Brewfile"
     brew bundle check --no-upgrade --file "$brewfile" >/dev/null ||
         { brew bundle check --no-upgrade --verbose --file "$brewfile"; rc=1; }
-    # Only undeclared packages count; its exit status also trips on cache files `brew cleanup` would remove.
     extra=$(brew bundle cleanup --formula --cask --file "$brewfile" |
         awk '/^Would uninstall/ { p = 1; print; next } /^(Would|Run|==>)/ { p = 0 } p')
     [ -z "$extra" ] || { echo "brew: installed but not in Brewfile:"; echo "$extra"; rc=1; }
@@ -92,39 +78,37 @@ exit $rc
 '''
 
 [tasks.completions]
-description = "regenerate zsh completions for the tools above (chezmoi runs this when mise.lock changes)"
 run = '''
 dir="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/completions"
 tmp=$(mktemp -d)
 gen() {
     f=$1; shift
-    command -v "$1" >/dev/null || return 0 # not on this platform
+    command -v "$1" >/dev/null || return 0
     "$@" >"$tmp/$f" 2>/dev/null && [ -s "$tmp/$f" ] ||
         { rm -f "$tmp/$f"; echo "completions: $1 failed to generate $f" >&2; }
 }
-gen _atuin    atuin gen-completions --shell zsh
-gen _bat      bat --completion zsh
-gen _cargo    rustup completions zsh cargo
-gen _chezmoi  chezmoi completion zsh
-gen _delta    delta --generate-completion zsh
-gen _dua      dua completions zsh
-gen _fd       fd --gen-completions zsh
-gen _gh       gh completion -s zsh
-gen _git-lfs  git-lfs completion zsh
+gen _atuin atuin gen-completions --shell zsh
+gen _bat bat --completion zsh
+gen _cargo rustup completions zsh cargo
+gen _chezmoi chezmoi completion zsh
+gen _delta delta --generate-completion zsh
+gen _dua dua completions zsh
+gen _fd fd --gen-completions zsh
+gen _gh gh completion -s zsh
+gen _git-lfs git-lfs completion zsh
 gen _gitleaks gitleaks completion zsh
-gen _hx       sh -c 'cat "$(mise where helix)"/*/contrib/completion/hx.zsh'
-gen _mise     mise completion zsh
-gen _pinact   pinact completion zsh
-gen _rg      rg --generate complete-zsh
-gen _ruff     ruff generate-shell-completion zsh
-gen _rustup   rustup completions zsh rustup
+gen _hx sh -c 'cat "$(mise where helix)"/*/contrib/completion/hx.zsh'
+gen _mise mise completion zsh
+gen _rg rg --generate complete-zsh
+gen _ruff ruff generate-shell-completion zsh
+gen _rustup rustup completions zsh rustup
 gen _starship starship completions zsh
-gen _ty       ty generate-shell-completion zsh
-gen _uv       uv generate-shell-completion zsh
-gen _uvx      uvx --generate-shell-completion zsh
-gen _xh       xh --generate complete-zsh
-gen _yq       yq shell-completion zsh
-gen _zoxide   sh -c 'cat "$(mise where zoxide)/completions/_zoxide"'
+gen _ty ty generate-shell-completion zsh
+gen _uv uv generate-shell-completion zsh
+gen _uvx uvx --generate-shell-completion zsh
+gen _xh xh --generate complete-zsh
+gen _yq yq shell-completion zsh
+gen _zoxide sh -c 'cat "$(mise where zoxide)/completions/_zoxide"'
 rm -rf "$dir" && mkdir -p "${dir%/*}" && mv "$tmp" "$dir"
 rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/zsh/zcompdump-*
 '''

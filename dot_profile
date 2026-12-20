@@ -1,5 +1,3 @@
-# Linux only (bash/sh login shells; zsh uses ~/.zshenv). Mirrors the Linux block in dot_zshenv.
-# Prepend in reverse priority so mise's shims end up first.
 for d in "$HOME/.local/bin" "$HOME/.local/share/mise/shims"; do
   case ":$PATH:" in
     *":$d:"*) ;;
