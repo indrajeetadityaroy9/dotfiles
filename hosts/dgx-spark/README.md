@@ -14,7 +14,7 @@ The NVIDIA-specific part of the repo; the shared setup and its owners are in the
 | System services and apps | apt: tailscale; ghostty (PPA), kept only for the `xterm-ghostty` terminfo that SSH sessions from Ghostty need; earlyoom, sshfs, tree, TeX + pandoc | with the OS updates |
 | System Python 3.12 | apt only (dgx-dashboard needs python3-pip) | with the OS |
 | GPU / PyTorch | NGC container via `/usr/local/bin/spark-torch` (source: `hosts/dgx-spark/spark-torch`, pinned by digest). `pip install --user` inside it is shared by everything run on that image; a project's own dependencies go in its venv (`uv venv --system-site-packages` inside the container keeps the image's torch) or its own image | see "Bumping the NGC image" |
-| GPU apps on other NGC images | their own project; currently `deepseek-ocr2-spark:<YY.MM>` for the pdf-to-markdown skill, in `~/deepseek-ocr2-spark`: the NGC vLLM image as a ~6 GB layer on the pinned PyTorch image, serving MinerU's and PaddleOCR-VL's OCR models only while a conversion runs (arXiv papers skip OCR and are built from their LaTeX source) | the project's `setup.sh --rebuild`, with every spark-torch bump |
+| GPU apps on other NGC images | their own project; currently `pdf2md:<YY.MM>` for the `pdf2md` command and its pdf-to-markdown agent skill, in `~/pdf2md`: the NGC vLLM image as a ~6 GB layer on the pinned PyTorch image, serving MinerU's and PaddleOCR-VL's OCR models only while a conversion runs (arXiv papers skip OCR and are built from their LaTeX source) | the project's `setup.sh --rebuild`, with every spark-torch bump |
 | nvtop 3.3.2 | source build from `~/projects/nvtop` → `/usr/local/bin/nvtop` (apt has only 3.0.2) | `git pull && cmake --build build && sudo cmake --install build` (needs `libncurses-dev`) |
 | Secrets | `~/.config/secrets/` (700/600); HF token in `~/.cache/huggingface/token` | never in the repo |
 
@@ -58,7 +58,7 @@ Each image is about 25 GB, so never keep two.
 1. `docker pull nvcr.io/nvidia/pytorch:<YY.MM>-py3`
 2. Smoke-test it: `SPARK_TORCH_IMAGE=nvcr.io/nvidia/pytorch:<YY.MM>-py3 spark-torch python -c "import torch; x=torch.randn(4096,4096,device='cuda'); print(torch.__version__, torch.isfinite(x@x).all().item())"`
 3. Pin it: look up the digest with `docker image inspect nvcr.io/nvidia/pytorch:<YY.MM>-py3 --format '{{index .RepoDigests 0}}'`, set `IMAGE=` in `hosts/dgx-spark/spark-torch` with the tag kept in front of the digest (`nvcr.io/nvidia/pytorch:<YY.MM>-py3@sha256:…`; `spark-torch` tags the image from it), commit, and run `chezmoi apply`. The DGX script installs it.
-4. **Rebuild images layered on it:** the OCR image is built on this exact PyTorch image. Set both pins in `~/deepseek-ocr2-spark/Dockerfile` to the new release and run its `setup.sh --rebuild` (see that project's README, "Image").
+4. **Rebuild images layered on it:** the OCR image is built on this exact PyTorch image. Set both pins in `~/pdf2md/Dockerfile` to the new release and run `pdf2md setup --rebuild` (see that project's README, "Image").
 5. **Remove the old image:** `docker image rm nvcr.io/nvidia/pytorch:<old>-py3`. Also remove `~/.local/share/spark-torch/pytorch-<old>-py3` (the old image's `pip --user` packages).
 
 `spark-torch` keeps the pinned image tagged as `nvcr.io/nvidia/pytorch:<YY.MM>-py3`, pulling it first if it is missing. This matters because Docker treats an image pulled only by digest as dangling, and `docker image prune` deletes it (verified on Docker 29.6).

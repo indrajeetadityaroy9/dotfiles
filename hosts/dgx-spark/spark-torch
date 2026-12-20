@@ -12,7 +12,7 @@
 set -euo pipefail
 
 # 26.11: torch 2.15.0a0, CUDA 13.5, Python 3.12; smoke-tested on driver 580.178.04. Bump by
-# hosts/dgx-spark/README.md. ~/deepseek-ocr2-spark/setup.sh reads the pin from this line.
+# hosts/dgx-spark/README.md. ~/pdf2md/setup.sh reads the pin from this line.
 IMAGE="${SPARK_TORCH_IMAGE:-nvcr.io/nvidia/pytorch:26.11-py3@sha256:0d31ce7e80cda1b1f07357004530a2f41d6754a6ddae28af508134c63c59fe0b}"
 
 # An image pulled only by digest stays untagged, and `docker image prune` deletes it: keep
