@@ -14,10 +14,22 @@ for d in .ssh .docker .config/gh .config/secrets .config/uv; do
   [ -d "$HOME/$d" ] && mounts+=(--mount "type=tmpfs,destination=$HOME/$d")
 done
 
+# CUDA counts page cache as used, so accelerate's device_map="auto" would offload to the CPU. Free it when idle.
+mem() { awk -v k="$1:" '$1 == k { print $2 }' /proc/meminfo; }
+if [ $(($(mem MemFree) * 5)) -lt $(($(mem MemAvailable) * 4)) ] &&
+  [ -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null)" ]; then
+  sudo -n sh -c 'echo 1 >/proc/sys/vm/drop_caches' 2>/dev/null || :
+fi
+
 tty=(-i); [ -t 0 ] && tty=(-it)
 [ $# -gt 0 ] || set -- bash
 
+# Started through bash because the image's bash start-up file selects its own CUDA driver library. The host's older one
+# cannot load code compiled in the image ("PTX was compiled with an unsupported toolchain"), as vLLM does.
 exec docker run --rm "${tty[@]}" --gpus all \
   --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
   --user "$(id -u):$(id -g)" -e HOME -e HF_HOME -e PYTHONUSERBASE="$HOME/.local/share/spark-torch/${tag//:/-}" \
-  "${mounts[@]}" -w "$PWD" --entrypoint "$1" "$IMAGE" "${@:2}"
+  -e PYTHONPATH=/usr/local/lib/spark-torch -v /usr/local/lib/spark-torch:/usr/local/lib/spark-torch:ro \
+  -e VLLM_WORKER_MULTIPROC_METHOD="${VLLM_WORKER_MULTIPROC_METHOD:-spawn}" \
+  -e SPARK_TORCH_STOCK_LOADER -e PYTORCH_ALLOC_CONF -e PYTORCH_CUDA_ALLOC_CONF \
+  "${mounts[@]}" -w "$PWD" --entrypoint bash "$IMAGE" -c 'exec "$@"' bash "$@"

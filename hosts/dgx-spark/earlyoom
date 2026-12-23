@@ -1,0 +1,2 @@
+# GPU memory here is RAM the kernel's OOM killer and RSS do not see; earlyoom acts on available memory alone.
+EARLYOOM_ARGS="-r 3600 -m 3,2 -s 100,100 --prefer ^(python|python3|pt_main_thread|torchrun|vllm|VLLM::.*)$ --avoid ^(sshd|tailscaled|dockerd|containerd|systemd|omp)"

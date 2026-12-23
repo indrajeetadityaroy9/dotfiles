@@ -1,10 +1,22 @@
 {{ if stat "/etc/dgx-release" -}}
 #!/bin/sh
 # {{ include "hosts/dgx-spark/spark-torch" | sha256sum }}
+# {{ include "hosts/dgx-spark/usercustomize.py" | sha256sum }}
 # {{ include "hosts/dgx-spark/journald-size.conf" | sha256sum }}
+# {{ include "hosts/dgx-spark/earlyoom" | sha256sum }}
+# {{ include "hosts/dgx-spark/gpu-memory.conf" | sha256sum }}
+# {{ include "hosts/dgx-spark/nvme-readahead.rules" | sha256sum }}
 set -eu
 src={{ joinPath .chezmoi.sourceDir "hosts/dgx-spark" | quote }}
+sudo -n install -D -m 644 "$src/usercustomize.py" /usr/local/lib/spark-torch/usercustomize.py
 sudo -n install -m 755 "$src/spark-torch" /usr/local/bin/spark-torch
 sudo -n install -D -m 644 "$src/journald-size.conf" /etc/systemd/journald.conf.d/size.conf
 sudo -n systemctl restart systemd-journald
+sudo -n install -m 644 "$src/earlyoom" /etc/default/earlyoom
+sudo -n systemctl restart earlyoom
+sudo -n install -m 644 "$src/gpu-memory.conf" /etc/sysctl.d/90-gpu-memory.conf
+sudo -n sysctl -qp /etc/sysctl.d/90-gpu-memory.conf
+sudo -n install -m 644 "$src/nvme-readahead.rules" /etc/udev/rules.d/90-nvme-readahead.rules
+sudo -n udevadm control --reload
+sudo -n udevadm trigger --action=change --subsystem-match=block --sysname-match='nvme*'
 {{ end -}}
